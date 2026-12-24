@@ -7,6 +7,7 @@ import os
 import platform
 import shutil
 import sys
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from . import __version__
@@ -134,28 +135,27 @@ def main(argv=None):
         if not args.namespace.strip():
             raise AnonError("--namespace must not be empty")
         prepare_run(args)
-        provider = make_provider(args.provider, args.model, args.timeout)
-        manifest = run(
-            args.input,
-            args.output,
-            args.state,
-            provider,
-            tenant=args.tenant,
-            aliases=args.aliases,
-            namespace=args.namespace,
-            source=args.source,
-            chunk_chars=args.chunk_chars,
-            max_file_mb=args.max_file_mb,
-            review_passes=args.review_passes,
-        )
-        print(
-            f"Status: {manifest['status']}; processed {manifest['files_processed']}/{manifest['files_total']}; "
-            f"attachments kept unchanged: {manifest.get('files_skipped', 0)}."
-        )
-        for key, label in (("share_archive", "Share"), ("full_archive", "Full (private)")):
-            if manifest.get(key):
-                print(label + ": " + str(args.output.resolve() / manifest[key]))
-        return {"complete": 0, "partial": 3, "failed": 1}[manifest["status"]]
+        # Keep prompts visible, but not library diagnostics during processing.
+        with open(os.devnull, "w", encoding="utf-8") as sink, redirect_stdout(sink), redirect_stderr(sink):
+            provider = make_provider(args.provider, args.model, args.timeout)
+            manifest = run(
+                args.input,
+                args.output,
+                args.state,
+                provider,
+                tenant=args.tenant,
+                aliases=args.aliases,
+                namespace=args.namespace,
+                source=args.source,
+                chunk_chars=args.chunk_chars,
+                max_file_mb=args.max_file_mb,
+                review_passes=args.review_passes,
+                progress=lambda _: None,
+            )
+        if manifest["status"] == "complete":
+            print("Архив подготовлен.")
+            return 0
+        return 3 if manifest["status"] == "partial" else 1
     except (AnonError, OSError) as exc:
         print("Error: " + (str(exc) if isinstance(exc, AnonError) else type(exc).__name__), file=sys.stderr)
         return 2

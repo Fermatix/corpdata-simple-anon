@@ -74,7 +74,6 @@ def prepare_api(provider: str, interactive: bool):
         key = input(f"{label} API key (visible): ").strip()
         if key:
             os.environ[variable] = key
-            print("API key set for this run.")
             return
         print("Enter a non-empty API key.")
 
@@ -108,7 +107,6 @@ def prepare_subscription(provider: str):
         raise AnonError(f"Install {provider} CLI, then retry make run or choose an API key connection")
     environment = subscription_environment()
     if subscription_signed_in(provider, executable, environment):
-        print(f"Using existing {provider} authorization.")
         return
     print(f"Opening {provider} sign-in. Follow the instructions below.", flush=True)
     command = [executable, "login"] if provider == "codex" else [executable, "auth", "login", "--claudeai"]
@@ -120,7 +118,6 @@ def prepare_subscription(provider: str):
         raise AnonError(f"Could not start {provider} sign-in") from None
     if result.returncode or not subscription_signed_in(provider, executable, environment):
         raise AnonError(f"{provider} subscription sign-in did not complete; retry make run")
-    print(f"{provider.capitalize()} authorization ready.")
 
 
 def prepare_run(args):

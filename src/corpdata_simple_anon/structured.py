@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import re
 
-from .entities import EMAIL_RE, PLACEHOLDERS, TOKEN_RE
+from .entities import EMAIL_RE, PLACEHOLDERS, TOKEN_RE, Mention
+from .redactions import SECRET_FIELDS, mask_field
 
 SOURCES = {
     "jira",
@@ -84,6 +85,8 @@ TECHNICAL_KEYS = {
     "tasknumber",
     "projectid",
     "projectkey",
+    "shortname",
+    "articleid",
     "channelid",
     "threadid",
     "rootid",
@@ -160,6 +163,30 @@ def profile_values(row: dict, context: str):
     return identifiers, name, email, handle
 
 
+BUSINESS_FIELDS = {
+    'company': 'COMPANY', 'companyname': 'COMPANY', 'organization': 'COMPANY',
+    'organizationname': 'COMPANY', 'productname': 'PRODUCT', 'projectname': 'PROJECT',
+}
+
+
+def secret_field(key):
+    return keyname(key) in SECRET_FIELDS or key.casefold() in {'пароль', 'токен'}
+
+
+def business_kind(row, context, field):
+    if field in BUSINESS_FIELDS:
+        return BUSINESS_FIELDS[field]
+    if field != 'name':
+        return None
+    if context in {'project', 'projects'} or row.get('$type') == 'Project' or 'shortName' in row:
+        return 'PROJECT'
+    if context in {'company', 'companies', 'organization', 'organizations'} or row.get('$type') == 'Organization':
+        return 'COMPANY'
+    if context in {'product', 'products'}:
+        return 'PRODUCT'
+    return None
+
+
 def scan_users(value, state, source: str, namespace: str, context: str = ""):
     if isinstance(value, list):
         for item in value:
@@ -179,8 +206,29 @@ def scan_users(value, state, source: str, namespace: str, context: str = ""):
                 )
                 first = state.merge(first, current) if first else current
         for key, child in value.items():
-            child_context = "user" if value.get("type") == "mention" and key == "attrs" else keyname(key)
-            scan_users(child, state, source, namespace, child_context)
+            field = keyname(key)
+            if secret_field(key):
+                state.secrets.remember(child)
+                continue
+            if isinstance(child, str) and child.strip() and not TOKEN_RE.fullmatch(child):
+                if field in {'shortname', 'projectkey'} or (
+                    field == 'key' and business_kind(value, context, 'name') == 'PROJECT'
+                ):
+                    state.project_keys.add(child)
+                if field in {'idreadable', 'issuekey', 'taskkey', 'key'} and '-' in child:
+                    prefix, _, number = child.rpartition('-')
+                    if number.isdigit() and prefix:
+                        state.project_keys.add(prefix)
+                kind = business_kind(value, context, field)
+                if kind and not profile:
+                    state.learn(Mention(kind, child, child))
+                if field in PERSONAL_FIELDS.keys() | DOCUMENT_FIELDS:
+                    state.learn(Mention(PERSONAL_FIELDS.get(field, 'NUMBER'), child, child))
+                if field in PHONE_KEYS | EMAIL_KEYS:
+                    state.learn(Mention('PHONE' if field in PHONE_KEYS else 'EMAIL', child, child))
+            child_context = 'user' if value.get('type') == 'mention' and key == 'attrs' else field
+            if isinstance(child, (dict, list)):
+                scan_users(child, state, source, namespace, child_context)
 
 
 def transform_record(value, engine, source: str, namespace: str, context: str = "", discover=False):
@@ -203,6 +251,14 @@ def transform_record(value, engine, source: str, namespace: str, context: str = 
             from .entities import AnonError
 
             raise AnonError("Replacement caused duplicate JSON keys; file excluded to preserve structure")
+        if secret_field(key):
+            result[out_key] = mask_field(child)
+            continue
+        if not person and isinstance(child, str) and child.strip() and not TOKEN_RE.fullmatch(child):
+            kind = business_kind(value, context, field)
+            if kind:
+                result[out_key] = engine.state.learn(Mention(kind, child, child))
+                continue
         metadata = (
             key == "$type"
             or field == "emptyfieldtext"
@@ -212,20 +268,18 @@ def transform_record(value, engine, source: str, namespace: str, context: str = 
             result[out_key] = child
             continue
         if discover:
-            if person and field == "avatarurl" and isinstance(child, str):
-
-                result[out_key] = child
-            elif (
-                person
-                and field in NAME_KEYS | EMAIL_KEYS | PHONE_KEYS | {"id", "accountid", "userid", "ringid", "key"}
-                and type(child) in (str, int)
+            if field in USER_REFS and isinstance(child, list):
+                result[out_key] = [
+                    transform_record(v, engine, source, namespace, field, True) if isinstance(v, dict) else v
+                    for v in child
+                ]
+            elif type(child) in (str, int) and (
+                field in EMAIL_KEYS | PHONE_KEYS | USER_REFS
+                or person and field in NAME_KEYS | HANDLE_KEYS | {'id', 'ringid', 'key', 'avatarurl'}
             ):
-
                 result[out_key] = child
             elif field in PERSONAL_FIELDS.keys() | DOCUMENT_FIELDS and type(child) in (str, int):
-                from .entities import Mention
-
-                if not TOKEN_RE.fullmatch(str(child)):
+                if type(child) is int:
                     engine.state.learn(Mention(PERSONAL_FIELDS.get(field, "NUMBER"), str(child), str(child)))
                 result[out_key] = child
             elif field not in TECHNICAL_KEYS or field in EMAIL_KEYS | PHONE_KEYS:
@@ -250,7 +304,6 @@ def transform_record(value, engine, source: str, namespace: str, context: str = 
         elif field in PERSONAL_FIELDS and type(child) in (str, int):
             result[out_key] = PLACEHOLDERS[PERSONAL_FIELDS[field]] if child else child
         elif field in DOCUMENT_FIELDS and type(child) in (str, int):
-            from .entities import Mention
 
             result[out_key] = (
                 child if not child or TOKEN_RE.fullmatch(str(child))

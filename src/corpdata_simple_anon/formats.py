@@ -410,14 +410,20 @@ def transform_file(path: Path, output: Path | None, text, record, spans=None) ->
                             boundary -= 1
                         if boundary == 0 and len(value) > RECORD_LIMIT:
                             raise Unsupported("text_without_boundaries_over_8m_chars")
-                    if out:
-                        if spans:
-                            for start, end, _, _ in spans(value):
-                                if start < boundary < end:
-                                    boundary = start
-                        out.write(text(value[:boundary]))
-                    else:
-                        text(value)
+                    # Never send the unfinished suffix to a provider. Buffer a full
+                    # line when it contains a credential assignment or header.
+                    if boundary and value[boundary] != "\n" and (":" in value or "=" in value):
+                        boundary = 0
+                    if boundary and spans:
+                        for start, end, _, _ in spans(value):
+                            if start < boundary < end:
+                                boundary = start
+                    if not boundary and len(value) > RECORD_LIMIT:
+                        raise Unsupported('text_without_safe_boundary_over_8m_chars')
+                    if boundary:
+                        replaced = text(value[:boundary])
+                        if out:
+                            out.write(replaced)
                     tail = value[boundary:]
                 replaced = text(tail)
                 if out:

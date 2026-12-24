@@ -170,7 +170,12 @@ def check_service(service, original, archive, prefix=""):
     for name, paths in PRESERVED[service].items():
         before, after = records(original[prefix + name]), records(archive.read(prefix + name))
         for path in paths:
-            assert at(before, path) == at(after, path), (name, path)
+            old, new = at(before, path), at(after, path)
+            if service == 'youtrack' and path == (0, 'project'):
+                assert new['name'].startswith('PROJECT_') and new['name'] != old['name']
+                assert new == {**old, 'name': new['name']}
+            else:
+                assert old == new, (name, path)
     combined = "\n".join(archive.read(prefix + name).decode("utf-8-sig") for name in LINKS[service])
     for token in ("EMAIL_REDACTED", "PHONE_REDACTED", "INN_REDACTED", "OGRN_REDACTED"):
         assert token in combined
@@ -286,9 +291,7 @@ def test_sequential_sources_reuse_default_company_mapping(tmp_path, monkeypatch,
         assert cli.main(["run", str(source)]) == 0
         console = capsys.readouterr()
         assert console.err == ""
-        action = "reusing" if seen else "created"
-        assert f"Company mapping: {action} {tmp_path / 'state/company'}" in console.out
-        assert "Company mapping saved: 2 people" in console.out
+        assert console.out == "Архив подготовлен.\n"
         with zipfile.ZipFile(output / (service + "_full.zip")) as package:
             manifest = json.loads(package.read("result/local_manifest.json"))
         assert manifest["mapping_reused"] == bool(seen)

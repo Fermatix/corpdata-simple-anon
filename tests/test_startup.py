@@ -30,6 +30,8 @@ def isolated_startup(tmp_path, monkeypatch):
 def completed_run(received):
     def run(input_path, output, state, provider, **kwargs):
         received.update(input=input_path, output=output, state=state, provider=provider)
+        kwargs["progress"]("private progress")
+        print("synthetic library warning", file=sys.stderr)
         return {"status": "complete", "files_processed": 1, "files_total": 1}
     return run
 
@@ -62,7 +64,7 @@ def test_bare_run_prompts_for_export_connection_and_visible_key(tmp_path, monkey
 
 
 @pytest.mark.parametrize("provider", ["openai", "anthropic"])
-def test_dotenv_is_loaded_automatically_with_environment_precedence(tmp_path, monkeypatch, provider):
+def test_dotenv_is_loaded_automatically_with_environment_precedence(tmp_path, monkeypatch, provider, capsys):
     prefix = provider.upper()
     source = tmp_path / "sample.txt"
     source.write_text("Synthetic text", encoding="utf-8")
@@ -76,6 +78,32 @@ def test_dotenv_is_loaded_automatically_with_environment_precedence(tmp_path, mo
     assert cli.main(["run", str(source), "--provider", provider]) == 0
     assert received["provider"].key == "environment-key"
     assert received["provider"].model == "file-model"
+    assert capsys.readouterr() == ("Архив подготовлен.\n", "")
+
+
+def test_partial_run_keeps_exit_code_without_success_message(tmp_path, capsys):
+    source = tmp_path / "sample.txt"
+    source.write_text("Synthetic text", encoding="utf-8")
+    assert cli.main(["run", str(source), "--provider", "rules"]) == 3
+    assert capsys.readouterr() == ("", "")
+    with zipfile.ZipFile(tmp_path / "output/sample_full.zip") as archive:
+        assert json.loads(archive.read("result/local_manifest.json"))["status"] == "partial"
+
+
+def test_failed_run_keeps_error_in_private_report(tmp_path, monkeypatch, capsys, provider):
+    source = tmp_path / "sample.txt"
+    source.write_text("Synthetic text", encoding="utf-8")
+
+    def fail(*args, **kwargs):
+        raise AnonError("synthetic-private-error")
+
+    monkeypatch.setattr(provider, "extract", fail)
+    monkeypatch.setattr(cli, "make_provider", lambda *_: provider)
+    assert cli.main(["run", str(source), "--provider", "rules"]) == 1
+    assert capsys.readouterr() == ("", "")
+    assert not (tmp_path / "output/sample_share.zip").exists()
+    with zipfile.ZipFile(tmp_path / "output/sample_full.zip") as archive:
+        assert "synthetic-private-error" in json.loads(archive.read("result/report.json"))["error"]
 
 
 def test_dotenv_values_are_literal_and_example_is_not_loaded(tmp_path):
@@ -161,7 +189,9 @@ def test_subscription_reuses_login_or_opens_it_and_verifies_again(monkeypatch, c
         ])
         assert statuses == [initial, "subscription"]
     console = capsys.readouterr()
-    assert "synthetic-" not in console.out + console.err
+    assert console.err == ""
+    expected = "" if initial == "subscription" else f"Opening {provider} sign-in. Follow the instructions below.\n"
+    assert console.out == expected
 
 
 @pytest.mark.parametrize("provider", ["codex", "claude"])
@@ -314,8 +344,7 @@ def test_make_run_interactive_terminal_echo_and_synthetic_packages(tmp_path):
     console = transcript.decode("utf-8")
     assert process.returncode == 0, console
     assert sent == len(steps)
-    assert "API key (visible): synthetic-visible-key" in console
-    assert "Status: complete; processed 1/1; attachments kept unchanged: 0." in console
+    assert console.splitlines()[-2:] == ["OpenAI API key (visible): synthetic-visible-key", "Архив подготовлен."]
     assert sorted(path.name for path in output.iterdir()) == ["sample_full.zip", "sample_share.zip"]
     with zipfile.ZipFile(output / "sample_share.zip") as share:
         assert sorted(share.namelist()) == ["entity_map.jsonl", "sample_anonymized.zip"]
