@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-VERSION = "identifiers-v3-hybrid"
+VERSION = "identifiers-v4-hybrid"
 _INN_REGIONS = frozenset((*range(1, 96), 99))
 _SEPARATOR = r"[ \u00a0\u202f-]?"
 _TECHNICAL = re.compile(

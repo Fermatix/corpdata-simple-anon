@@ -14,9 +14,10 @@ from pathlib import Path, PurePosixPath
 from . import __version__
 from .engine import Engine
 from .entities import AnonError, Unsupported
-from .formats import FILE_ERRORS, transform_file, visit_records
+from .formats import FILE_ERRORS, transform_file
 from .inputs import DEFAULT_MAX_FILE_MB, FileResult, collect_input, safe_member
 from .integrity import Integrity
+from .leak_scan import LeakScan
 from .packages import add_attachments, build_private, build_share, publish_packages, source_stem
 from .redactions import mask_field, sensitive_spans
 from .state import State
@@ -162,7 +163,11 @@ def run(
                 roster_sources = set()
                 skipped = sum(item.status == "skipped" for item in files)
                 progress(f"Files: {len(files)}; attachments kept unchanged: {skipped}. Collecting user links.")
+                initial = LeakScan(work, state.secrets)
+                initial.text(stem)
                 for item in files:
+                    if item.status == "pending" or item.reason == "attachment_payload":
+                        initial.text(item.path)
                     if item.status != "pending":
                         continue
                     src = source_for(item.path, default_source)
@@ -180,13 +185,17 @@ def run(
                                 ):
                                     roster_sources.add(entry["source"])
                             scan_users(row, state, src, namespace, context)
+                            return initial.record(row)
 
-                        visit_records(item.source_path, scan)
+                        transform_file(item.source_path, None, initial.text, scan)
                     except FILE_ERRORS as exc:
                         item.status, item.reason = (
                             "excluded",
                             str(exc) if isinstance(exc, Unsupported) else type(exc).__name__,
                         )
+                initial.flush()
+                manifest["gitleaks_findings"] = initial.findings
+                manifest["gitleaks_input_batches"] = initial.scans
                 identity = state.resolve_users()
                 manifest["identity_links_by_email"] = identity["linked_by_email"]
                 manifest["identity_issues"] = identity["issues"]
@@ -250,6 +259,7 @@ def run(
                                 )
                         engine.flush()
                         manifest["review_passes_completed"] += 1
+                final = LeakScan(work)
                 occupied = {}
                 for item in files:
                     if item.status != "discovered" and item.reason != "attachment_payload":
@@ -261,6 +271,7 @@ def run(
                     if collision_key in occupied:
                         raise AnonError("Anonymization caused a filename collision; refine --aliases")
                     occupied[collision_key] = item.path
+                    final.text(item.output_path)
                     state.add_path(item.path, item.output_path)
                 progress("Applying replacements and verifying files.")
                 for item in files:
@@ -285,14 +296,14 @@ def run(
                                 raise AnonError("residual_secret_in_text")
                             if engine.spans(value):
                                 raise Unsupported("residual_known_identifier")
-                            return value
+                            return final.text(value)
 
                         def verify_record(value):
                             check_secrets(value, state.secrets)
                             result = transform_record(value, engine, src, namespace, context)
                             if result != value:
                                 raise Unsupported("residual_structured_identifier")
-                            return value
+                            return final.record(value)
 
                         transform_file(target, None, verify_text, verify_record, engine.spans)
                         integrity.verify_file(item, target, engine, src, namespace, context)
@@ -327,6 +338,12 @@ def run(
                 integrity.verify_data(archive_path, files)
                 public_map = artifacts / "entity_map.jsonl"
                 state.export_public(public_map)
+                final.text(archive_path.name)
+                with public_map.open(encoding="utf-8") as mapping:
+                    for line in mapping:
+                        final.text(line)
+                final.flush()
+                manifest["gitleaks_output_batches"] = final.scans
                 staged_share = work / share_archive
                 build_share(staged_share, archive_path, public_map)
                 integrity.verify_share(staged_share, archive_path, public_map)

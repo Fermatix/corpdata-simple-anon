@@ -8,7 +8,12 @@ version = "0.2.0"
 description = "Lightweight LLM pre-anonymization of corporate exports"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["python-dotenv>=1,<2"]
+dependencies = [
+    "python-dotenv>=1,<2",
+    "ahocorasick-rs>=1.0.3,<2",
+    "phonenumberslite>=9,<10",
+    "petrovich>=2.0.1,<4",
+]
 
 [project.optional-dependencies]
 pdf = ["PyMuPDF>=1.24,<2"]

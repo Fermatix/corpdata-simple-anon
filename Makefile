@@ -17,6 +17,7 @@ export IN OUT STATE PROVIDER SOURCE MODEL
 .PHONY: setup run test
 
 setup:
+	@gitleaks version >/dev/null 2>&1 || { echo 'Install Gitleaks 8.30.1 and add it to PATH (see README.md).' >&2; exit 1; }
 	@test -f "$(VENV_PYTHON)" || "$(PYTHON)" -m venv .venv
 	"$(VENV_PYTHON)" -m pip install -e '.[dev]'
 

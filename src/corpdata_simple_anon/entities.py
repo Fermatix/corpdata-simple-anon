@@ -3,9 +3,13 @@ from __future__ import annotations
 import re
 from bisect import bisect_right
 from dataclasses import dataclass
+from functools import lru_cache
+
+import phonenumbers
 
 from .identifiers import LABELED, technical_number, validated_numbers
 from .name_forms import full_name_forms
+from .redactions import ISSUE_KEY
 
 
 class AnonError(Exception):
@@ -166,6 +170,25 @@ PHONE_RE = re.compile(
     r"(?<![\w\d])(?:\+[0-9]{1,3}[ \u00a0\u202f().-]*[0-9]|[78][ \u00a0\u202f().-]*\(?[349][0-9]{2})"
     r"[0-9 \u00a0\u202f().-]{5,22}[0-9](?!\w)"
 )
+# A national number alone is indistinguishable from an ID. Only inspect the
+# number immediately after a contact label, never every digit string in a field.
+_LOCAL_PHONE = re.compile(
+    r"\b(?:тел(?:ефон)?|моб(?:ильный)?|позвонить|звонить|phone|mobile|tel|whatsapp)\b"
+    r"\.?[ \t]*(?:[:=][ \t]*)?(?:по[ \t]+номеру[ \t]+)?"
+    r"(\(?[0-9](?:[ \u00a0\u202f().-]{0,4}[0-9]){9,10})(?![\w-]|\.[0-9])",
+    re.I,
+)
+
+
+@lru_cache(maxsize=1024)
+def _valid_local_phone(digits: str) -> bool:
+    # RU and KZ share the +7 numbering plan; accept a national trunk prefix.
+    if len(digits) == 11 and digits[0] not in "78":
+        return False
+    try:
+        return phonenumbers.is_valid_number(phonenumbers.parse("+7" + digits[-10:], None))
+    except phonenumbers.NumberParseException:
+        return False
 
 
 def local_mentions(text: str) -> list[tuple[int, int, Mention]]:
@@ -188,15 +211,24 @@ def local_mentions(text: str) -> list[tuple[int, int, Mention]]:
         add(kind, match)
     for match in EMAIL_RE.finditer(text):
         add("EMAIL", match)
-    occupied = [(a, b) for a, b, _ in result]
+    if len(text) < 10:
+        return result
+    occupied = bytearray(len(text))
+    for start, end, _ in result:
+        occupied[start:end] = b"\x01" * (end - start)
+    if "-" in text:
+        for key in ISSUE_KEY.finditer(text):
+            occupied[key.start():key.end()] = b"\x01" * len(key[0])
     for match in PHONE_RE.finditer(text):
+        start, end = match.span()
         digits = re.sub(r"\D", "", match.group())
-        if (
-            10 <= len(digits) <= 15
-            and not technical_number(text, match.start())
-            and not any(match.start() < b and match.end() > a for a, b in occupied)
-        ):
+        if 10 <= len(digits) <= 15 and not technical_number(text, start) and not any(occupied[start:end]):
             add("PHONE", match)
+            occupied[start:end] = b"\x01" * (end - start)
+    for match in _LOCAL_PHONE.finditer(text):
+        start, end = match.span(1)
+        if not any(occupied[start:end]) and _valid_local_phone(re.sub(r"\D", "", match[1])):
+            add("PHONE", match, 1)
     return result
 
 

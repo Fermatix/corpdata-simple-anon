@@ -2,6 +2,8 @@
 
 import re
 
+from ahocorasick_rs import AhoCorasick
+
 ISSUE_KEY = re.compile(r"(?<!\w)[A-Z][A-Z0-9_]*-\d+(?!\w)")
 WORD = re.compile(r"\w+")
 SECRET_FIELDS = {
@@ -98,25 +100,26 @@ class SecretIndex:
     """Find copies of structured credentials without storing them in persistent state."""
 
     def __init__(self):
-        self.by_word = {}
+        self.values = set()
+        self.matcher = None
 
     def remember(self, value):
         if isinstance(value, (list, dict)):
             for child in value.values() if isinstance(value, dict) else value:
                 self.remember(child)
         elif isinstance(value, str) and len(value.strip()) >= 6 and value != "SECRET_REDACTED":
-            anchor = max(WORD.findall(value), key=len, default="")
-            self.by_word.setdefault(anchor, set()).add(value)
+            if value not in self.values:
+                self.values.add(value)
+                self.matcher = None
 
     def matches(self, text):
-        if not self.by_word:
+        if not self.values or len(text) < 6:
             return
-        candidates = set(self.by_word.get("", ()))
-        for match in WORD.finditer(text):
-            candidates.update(self.by_word.get(match[0], ()))
-        for raw in candidates:
-            for match in re.finditer(re.escape(raw), text):
-                yield match.start(), match.end(), "SECRET_REDACTED", "SECRET"
+        if self.matcher is None:
+            self.matcher = AhoCorasick(list(self.values))
+        # Return overlapping hits so sensitive_spans can mask their entire union.
+        for _, start, end in self.matcher.find_matches_as_indexes(text, overlapping=True):
+            yield start, end, "SECRET_REDACTED", "SECRET"
 
 
 def sensitive_spans(text, secrets=None):
