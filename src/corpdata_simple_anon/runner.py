@@ -128,7 +128,13 @@ def run(
         error = ""
         with ExitStack() as stack, State(state_path, tenant) as state:
             engine = Engine(state, provider, chunk_chars)
-            manifest.update(tenant_fingerprint=state.fingerprint, mint_version=state.version)
+            before = state.mapping_summary()
+            manifest.update(
+                tenant_fingerprint=state.fingerprint, mint_version=state.version,
+                mapping_reused=state.reused, mapping_people_before=before["people"],
+            )
+            action = "reusing" if state.reused else "created"
+            progress(f"Company mapping: {action} {state.directory} ({before['people']} people).")
             try:
                 state.reset_paths()
                 progress("Indexing export; attachments will be copied without anonymization.")
@@ -165,6 +171,7 @@ def run(
                 identity = state.resolve_users()
                 manifest["identity_links_by_email"] = identity["linked_by_email"]
                 manifest["identity_issues"] = identity["issues"]
+                progress(f"Cross-source user links added: {identity['linked_by_email']}.")
                 if default_source == "generic" and len(roster_sources) == 1:
                     default_source = next(iter(roster_sources))
                 if aliases:
@@ -294,7 +301,10 @@ def run(
                 manifest["share_archive"] = manifest["data_archive"] = ""
                 for path in artifacts.glob("*.zip"):
                     path.unlink()
+            after = state.mapping_summary()
             manifest.update(
+                mapping_people_after=after["people"],
+                mapping_sources=after["sources"],
                 files_total=len(files),
                 files_processed=sum(f.status == "processed" for f in files),
                 files_excluded=sum(f.status == "excluded" for f in files),
@@ -322,6 +332,7 @@ def run(
             packages = work / "packages"
             build_packages(input_path, artifacts, snapshot, packages, manifest)
             publish_packages(packages, output)
+            progress(f"Company mapping saved: {after['people']} people; sources: {', '.join(after['sources']) or 'none'}.")
     if error:
         progress("Error: " + error)
     return manifest

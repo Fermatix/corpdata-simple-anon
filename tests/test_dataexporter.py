@@ -1,13 +1,16 @@
 import csv
+import hashlib
 import io
 import json
 import shutil
 import zipfile
+from itertools import permutations
 from pathlib import Path
 
 import pytest
 from tools.bundles import open_data, read_artifact
 
+from corpdata_simple_anon import cli
 from corpdata_simple_anon.runner import run
 
 FIXTURES = Path(__file__).parent / "fixtures" / "dataexporter"
@@ -258,6 +261,63 @@ def test_dataexporter_cross_service_fixture(tmp_path, provider, kind):
     linked = [row for row in records(public) if row.get("entity_id") in users]
     assert len(linked) == 2
     assert all(row["sources"] == sorted(SERVICES) for row in linked)
+
+
+@pytest.mark.parametrize("kind", ["directory", "zip"])
+@pytest.mark.parametrize("order", [*permutations(("youtrack", "mattermost", "jira")), SERVICES, SERVICES[::-1]])
+def test_sequential_sources_reuse_default_company_mapping(tmp_path, monkeypatch, capsys, provider, kind, order):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: False)
+    monkeypatch.setattr(cli, "make_provider", lambda *_: type(provider)())
+    monkeypatch.setattr("builtins.input", lambda _: pytest.fail("Company mapping must be reused automatically"))
+    output = tmp_path / "output"
+    previous_packages, seen = {}, set()
+    initial_users = initial_names = fingerprint = None
+    for service in order:
+        root = tmp_path / "exports" / service
+        shutil.copytree(FIXTURES / service, root)
+        original = snapshot(root)
+        source = root
+        if kind == "zip":
+            source = root.with_suffix(".zip")
+            with zipfile.ZipFile(source, "w", zipfile.ZIP_DEFLATED) as archive:
+                for name, value in original.items():
+                    archive.writestr(name, value)
+        assert cli.main(["run", str(source)]) == 0
+        console = capsys.readouterr()
+        assert console.err == ""
+        action = "reusing" if seen else "created"
+        assert f"Company mapping: {action} {tmp_path / 'state/company'}" in console.out
+        assert "Company mapping saved: 2 people" in console.out
+        with zipfile.ZipFile(output / (service + "_full.zip")) as package:
+            manifest = json.loads(package.read("result/local_manifest.json"))
+        assert manifest["mapping_reused"] == bool(seen)
+        assert manifest["mapping_people_before"] == (2 if seen else 0)
+        assert manifest["mapping_people_after"] == 2
+        seen.add(service)
+        assert manifest["mapping_sources"] == sorted(seen)
+        if fingerprint is None:
+            fingerprint = manifest["tenant_fingerprint"]
+        assert manifest["tenant_fingerprint"] == fingerprint
+        share = output / (service + "_share.zip")
+        with open_data(share) as archive:
+            check_files(original, archive)
+            users = check_service(service, original, archive)
+            names = tuple(row["display_name"] for row in records(archive.read("users.jsonl")))
+        if initial_users is None:
+            initial_users, initial_names = users, names
+        assert users == initial_users
+        assert names == initial_names
+        with zipfile.ZipFile(share) as package:
+            public = records(package.read("entity_map.jsonl"))
+        assert {row["entity_id"] for row in public} == set(initial_users)
+        assert all(row["sources"] == sorted(seen) for row in public)
+        for name, digest in previous_packages.items():
+            assert hashlib.sha256((output / name).read_bytes()).digest() == digest
+        for suffix in ("_full.zip", "_share.zip"):
+            path = output / (service + suffix)
+            previous_packages[path.name] = hashlib.sha256(path.read_bytes()).digest()
+        assert snapshot(root) == original
 
 
 @pytest.mark.parametrize("service", ["jira", "mattermost", "trello", "figma"])

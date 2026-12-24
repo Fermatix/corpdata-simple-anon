@@ -87,12 +87,15 @@ def test_cli_uncertainty_completes_successfully(tmp_path, monkeypatch, capsys):
     console = capsys.readouterr()
     assert console.err == ""
     assert console.out.splitlines() == [
+        f"Company mapping: created {tmp_path / 'state'} (0 people).",
         "Indexing export; attachments will be copied without anonymization.",
         "Files: 1; attachments kept unchanged: 0. Collecting user links.",
+        "Cross-source user links added: 0.",
         "Discovering personal data; LLM responses are cached locally.",
         "Reviewing missed personal data: pass 1/1.",
         "Applying replacements and verifying files.",
         "Packaging full and share archives.",
+        "Company mapping saved: 0 people; sources: none.",
         "Status: complete; processed 1/1; attachments kept unchanged: 0.",
         f"Share: {output.resolve() / 'input_share.zip'}",
         f"Full (private): {output.resolve() / 'input_full.zip'}",

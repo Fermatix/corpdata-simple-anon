@@ -10,7 +10,7 @@ from collections import Counter
 from contextlib import AbstractContextManager
 from pathlib import Path
 
-from .entities import PLACEHOLDERS, AnonError, Mention, canonical_value, normalize, person_seed
+from .entities import EMAIL_RE, PLACEHOLDERS, AnonError, Mention, canonical_value, normalize, person_seed
 from .name_forms import full_name_forms
 
 _SHARED_MAILBOXES = {
@@ -79,6 +79,9 @@ class State(AbstractContextManager):
                     PRIMARY KEY(scope, profile_id, email));
                 CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS output_paths (original TEXT PRIMARY KEY, replacement TEXT NOT NULL);
+                CREATE INDEX IF NOT EXISTS accounts_by_entity ON accounts(entity_id);
+                CREATE INDEX IF NOT EXISTS aliases_by_entity ON aliases(entity_id);
+                CREATE INDEX IF NOT EXISTS account_email_lookup ON account_emails(email,scope,profile_id);
             """)
             if "verified" not in {row[1] for row in self.db.execute("PRAGMA table_info(aliases)")}:
 
@@ -93,6 +96,7 @@ class State(AbstractContextManager):
                     "ON a.entity_id=l.entity_id WHERE l.kind='EMAIL' AND l.entity_id>0"
                 )
             row = self.db.execute("SELECT value FROM meta WHERE key='salt'").fetchone()
+            self.reused = row is not None
             requested = read_tenant(tenant) if tenant else None
             if row:
                 self.salt = bytes.fromhex(row[0])
@@ -317,6 +321,7 @@ class State(AbstractContextManager):
     def resolve_users(self) -> dict:
         self.identity_issues = []
         linked = 0
+        related = {}
         for (email,) in self.db.execute("SELECT DISTINCT email FROM account_emails ORDER BY email"):
             claims = self.db.execute(
                 "SELECT DISTINCT c.scope,c.profile_id,a.source,a.entity_id FROM account_emails c "
@@ -328,6 +333,7 @@ class State(AbstractContextManager):
                 scopes.setdefault(scope, set()).add(profile_id)
             local = email.partition("@")[0].partition("+")[0]
             reason = (
+                "invalid_email" if not EMAIL_RE.fullmatch(email) or "*" in email else
                 "shared_mailbox" if local in _SHARED_MAILBOXES else
                 "email_claimed_by_multiple_accounts" if any(len(ids) > 1 for ids in scopes.values()) else ""
             )
@@ -339,12 +345,42 @@ class State(AbstractContextManager):
                 continue
             roots = sorted({self.root(row[3]) for row in claims})
             if len(roots) > 1:
-                winner = roots[0]
-                for other in roots[1:]:
-                    winner = self.merge(winner, other)
-                    linked += 1
+                for root in roots:
+                    related.setdefault(root, set()).update(roots)
+        remaining = set(related)
+        while remaining:
+            members, pending = set(), [min(remaining)]
+            while pending:
+                current = pending.pop()
+                if current not in members:
+                    members.add(current)
+                    pending.extend(related[current] - members)
+            remaining.difference_update(members)
+            accounts, scopes = [], {}
+            for root in sorted(members):
+                for scope, profile_id, source in self.db.execute(
+                    "SELECT DISTINCT scope,profile_id,source FROM accounts WHERE entity_id=?", (root,)
+                ):
+                    accounts.append({"scope": scope, "profile_id": profile_id, "source": source})
+                    scopes.setdefault(scope, set()).add(root)
+            if any(len(roots) > 1 for roots in scopes.values()):
+                self.identity_issues.append({"reason": "conflicting_source_accounts", "accounts": accounts})
+                continue
+            winner, *others = sorted(members)
+            for other in others:
+                winner = self.merge(winner, other)
+                linked += 1
         self.db.commit()
         return {"linked_by_email": linked, "issues": len(self.identity_issues)}
+
+    def mapping_summary(self) -> dict:
+        people = self.db.execute(
+            "SELECT count(*) FROM entities e WHERE kind='PERSON' AND merged_into IS NULL "
+            "AND (EXISTS (SELECT 1 FROM accounts a WHERE a.entity_id=e.id) "
+            "OR EXISTS (SELECT 1 FROM aliases l WHERE l.entity_id=e.id AND l.verified=1))"
+        ).fetchone()[0]
+        sources = [row[0] for row in self.db.execute("SELECT DISTINCT source FROM accounts ORDER BY source")]
+        return {"people": people, "sources": sources}
 
     def account(self, scope: str, source_id: str) -> dict | None:
         row = self.db.execute(

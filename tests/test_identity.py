@@ -96,6 +96,55 @@ def test_link_by_email_and_keep_public_map_source_free(tmp_path):
         assert re.fullmatch(r"USER_ID_9\d{11}", row["entity_id"])
 
 
+@pytest.mark.parametrize("email", ["EMAIL_REDACTED", "hidden", "***@example.test", "u***@example.test", "user@example"])
+def test_hidden_or_invalid_emails_do_not_link_people_between_runs(tmp_path, email):
+    original_ids = set()
+    for source in ("youtrack", "mattermost", "jira"):
+        with State(tmp_path / "state") as state:
+            state.observe_user(source, "default:" + source, "one", "John Smith", email)
+            assert state.resolve_users()["linked_by_email"] == 0
+            current = state.account("default:" + source, "one")["public_id"]
+            assert current not in original_ids
+            original_ids.add(current)
+            assert state.identity_issues[0]["reason"] == "invalid_email"
+            state.mark_published()
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_transitive_email_links_do_not_merge_conflicting_source_profiles(tmp_path, reverse):
+    profiles = [
+        ("youtrack", "default:youtrack", "first", "John Smith", "first@example.test"),
+        ("mattermost", "default:mattermost", "bridge", "Ivan Petrov", "first@example.test"),
+        ("mattermost", "default:mattermost", "bridge", "Ivan Petrov", "second@example.test"),
+        ("youtrack", "default:youtrack", "second", "Anna Sokolova", "second@example.test"),
+    ]
+    with State(tmp_path / "state") as state:
+        for profile in reversed(profiles) if reverse else profiles:
+            state.observe_user(*profile)
+        result = state.resolve_users()
+        assert result == {"linked_by_email": 0, "issues": 1}
+        assert state.identity_issues[0]["reason"] == "conflicting_source_accounts"
+        assert len({state.account(profile[1], profile[2])["public_id"] for profile in profiles}) == 3
+
+
+def test_late_transitive_conflict_keeps_previous_mapping_and_new_profile_separate(tmp_path):
+    directory = tmp_path / "state"
+    with State(directory) as state:
+        state.observe_user("youtrack", "default:youtrack", "one", "John Smith", "first@example.test")
+        state.observe_user("mattermost", "default:mattermost", "one", "Ivan Petrov", "first@example.test")
+        state.observe_user("mattermost", "default:mattermost", "one", "Ivan Petrov", "second@example.test")
+        state.resolve_users()
+        previous = state.account("default:youtrack", "one")
+        state.mark_published()
+    with State(directory) as state:
+        state.observe_user("youtrack", "default:youtrack", "two", "Anna Sokolova", "second@example.test")
+        assert state.resolve_users() == {"linked_by_email": 0, "issues": 1}
+        assert state.identity_issues[0]["reason"] == "conflicting_source_accounts"
+        assert state.account("default:youtrack", "one") == previous
+        assert state.account("default:mattermost", "one") == previous
+        assert state.account("default:youtrack", "two")["public_id"] != previous["public_id"]
+
+
 def test_ambiguous_names_do_not_unify_accounts(tmp_path):
     with State(tmp_path / "state") as state:
         a = state.observe_user("jira", "a:jira", "1", "Иван Петров")

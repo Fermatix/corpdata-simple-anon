@@ -35,7 +35,7 @@ def parser():
     )
     start.add_argument(
         "--state", type=Path, default=Path("state/company"),
-        help="Persistent private state for one company; default: %(default)s",
+        help="Shared company mapping, automatically reused between runs; default: %(default)s",
     )
     start.add_argument(
         "--provider", choices=PROVIDERS,
