@@ -58,14 +58,10 @@ def test_named_packages_keep_private_data_separate(tmp_path, export, provider, k
         assert full.read("result/entity_map.jsonl") == public_map
         assert "result/report.html" in full.namelist()
         assert json.loads(full.read("result/local_manifest.json")) == manifest
-        assert "state/run.lock" not in full.namelist()
-        if kind == "directory":
-            for name, value in original.items():
-                assert full.read("input/" + name) == value
-        else:
-            assert full.read("input/" + source.name) == source.read_bytes()
-            if kind in {"zip", "tar.gz"}:
-                assert full.getinfo("input/" + source.name).compress_type == zipfile.ZIP_STORED
+        assert set(full.namelist()) == {
+            "result/" + manifest["data_archive"], "result/entity_map.jsonl", "result/local_manifest.json",
+            "result/report.json", "result/report.html", "state/mapping.sqlite3",
+        }
         snapshot = tmp_path / "snapshot.sqlite3"
         snapshot.write_bytes(full.read("state/mapping.sqlite3"))
     with sqlite3.connect(snapshot) as saved, sqlite3.connect(tmp_path / "state/mapping.sqlite3") as current:
@@ -108,7 +104,7 @@ def test_failed_run_keeps_private_diagnostics_without_a_share_package(tmp_path, 
     assert [p.name for p in output.iterdir()] == ["unsafe_full.zip"]
     assert json.loads(read_artifact(output, "report.json"))["error"] == "Unsafe archive member path"
     with zipfile.ZipFile(output / "unsafe_full.zip") as archive:
-        assert archive.read("input/unsafe.zip") == source.read_bytes()
+        assert not any(name.startswith("input/") for name in archive.namelist())
         assert "state/mapping.sqlite3" in archive.namelist()
         assert not any(name.endswith("_anonymized.zip") for name in archive.namelist())
 
@@ -140,6 +136,6 @@ def test_private_package_does_not_follow_input_symlinks(tmp_path, provider):
     manifest = run(source, output, tmp_path / "state", provider, progress=lambda _: None)
     assert manifest["status"] == "partial"
     with zipfile.ZipFile(output / manifest["full_archive"]) as archive:
-        assert "input/note.txt" in archive.namelist()
-        assert "input/link.txt" not in archive.namelist()
-        assert "input/outside.txt" not in archive.namelist()
+        assert not any(name.startswith("input/") for name in archive.namelist())
+    with open_data(output) as cleaned:
+        assert cleaned.namelist() == ["note.txt"]

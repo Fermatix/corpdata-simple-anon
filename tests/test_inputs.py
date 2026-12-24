@@ -68,8 +68,7 @@ def test_exporter_payloads_are_copied_unchanged_while_metadata_is_processed(
         def guarded_open(archive, name, *args, **kwargs):
             member_name = name.filename if isinstance(name, zipfile.ZipInfo) else name
             if Path(archive.filename or "") == source and member_name in payload_names:
-                assert copying
-                payload_reads.append(member_name)
+                payload_reads.append((copying, member_name))
             return original_open(archive, name, *args, **kwargs)
 
         monkeypatch.setattr(zipfile.ZipFile, "open", guarded_open)
@@ -81,8 +80,7 @@ def test_exporter_payloads_are_copied_unchanged_while_metadata_is_processed(
 
         def guarded_extract(archive, member):
             if member.name in payload_names:
-                assert copying
-                payload_reads.append(member.name)
+                payload_reads.append((copying, member.name))
             return original_tar_extract(archive, member)
 
         monkeypatch.setattr(tarfile.TarFile, "extractfile", guarded_extract)
@@ -112,7 +110,7 @@ def test_exporter_payloads_are_copied_unchanged_while_metadata_is_processed(
                 assert b"PAYLOAD_MUST_BE_SKIPPED" not in archive.read(name)
     assert copying
     if kind != "directory":
-        assert sorted(payload_reads) == sorted(payload_names)
+        assert sorted(payload_reads) == sorted((phase, name) for phase in (False, True) for name in payload_names)
     report = json.loads(read_artifact(output, "report.json"))
     skipped = [row for row in report["files"] if row["status"] == "skipped"]
     assert len(skipped) == len(PAYLOADS[service])

@@ -17,11 +17,13 @@ from .entities import (
 )
 from .identifiers import VERSION as DETECTOR_VERSION
 from .identifiers import technical_number
+from .redactions import key_spans, sensitive_spans
 
 
 class Engine:
     def __init__(self, state, provider, chunk_chars=6000):
         self.state, self.provider, self.chunk_chars = state, provider, chunk_chars
+        self.project_keys = state.project_keys
         self.pending = []
         self.pending_size = 0
         self.calls = 0
@@ -32,6 +34,7 @@ class Engine:
         self.requests_by_phase = Counter()
         self.cache_hits_by_phase = Counter()
         self.findings_by_phase = Counter()
+        self.ignored_model_suggestions = 0
         self.uncertain_canonicalizations = 0
         self.seen_windows = OrderedDict()
         self.duplicate_windows_skipped = Counter()
@@ -44,10 +47,8 @@ class Engine:
 
     def discover(self, text: str) -> str:
         original = text
-        for _, _, mention in local_mentions(text):
-            self.state.learn(mention)
-        if self.phase != "discovery":
-            text = self.clean(text, count=False)
+        # Clean *before* windowing, including discovery, paths and cache keys.
+        text = self.clean(text, count=False)
         if self.provider.uses_llm and text.strip() and not TOKEN_RE.fullmatch(text.strip()):
             for window in windows(text, self.chunk_chars):
                 key = self.state.digest(window)
@@ -73,7 +74,13 @@ class Engine:
         )
         payload = self.state.cached(key)
         if payload is None:
-            payload = self.provider.extract(text, prompt=self.prompt)
+            try:
+                payload = self.provider.extract(text, prompt=self.prompt)
+            except AnonError:
+                raise
+            except Exception as exc:
+                # Provider libraries can include request bodies or credentials in errors.
+                raise AnonError(f"LLM request failed: {type(exc).__name__}") from None
             mentions = validate_entities(payload, text)
             self.state.cache(key, payload)
             self.calls += 1
@@ -82,7 +89,10 @@ class Engine:
             mentions = validate_entities(payload, text)
             self.cache_hits += 1
             self.cache_hits_by_phase[self.phase] += 1
+        self.ignored_model_suggestions += len(payload["entities"]) - len(mentions)
         for mention in mentions:
+            if any(key_spans(mention.text, self.project_keys)) or "␞" in mention.text:
+                continue
             replacement = self.state.learn(mention)
             if replacement != mention.text:
                 self.findings_by_phase[self.phase] += 1
@@ -97,9 +107,21 @@ class Engine:
         certain = set()
         uncertain = set()
         covered = bytearray(len(text))
+        selected = sensitive_spans(text, self.state.secrets)
+        if selected:
+            parts, offset = [], 0
+            for start, end, _, _ in selected:
+                parts.extend((text[offset:start], "\x00" * (end - start)))
+                covered[start:end] = b"\x01" * (end - start)
+                offset = end
+            text = "".join(parts) + text[offset:]
+        for start, end in key_spans(text, self.project_keys):
+            covered[start:end] = b"\x01" * (end - start)
         for match in TOKEN_RE.finditer(text):
             covered[match.start() : match.end()] = b"\x01" * (match.end() - match.start())
         for start, end, mention in local_mentions(text):
+            if mention.kind == "EMAIL":
+                covered[start:end] = b"\x00" * (end - start)
             candidates.append((start, end, self.state.learn(mention), mention.kind))
             certain.add((start, end, mention.kind))
         for kind, norm, token, reason in self.state.matching_aliases(text):
@@ -110,7 +132,7 @@ class Engine:
 
                     uncertain.add(match.span())
                     continue
-                if kind not in {"PERSON", "EMAIL", "HANDLE"} and technical_number(text, match.start()):
+                if kind in {"NUMBER", "PHONE", "INN", "OGRN", "SNILS", "PASSPORT", "ACCOUNT"} and technical_number(text, match.start()):
                     continue
                 candidates.append((*match.span(), token, kind))
         normalized_text = normalize(text)
@@ -121,7 +143,6 @@ class Engine:
             for match in re.finditer(r"(?<!\w)" + pattern + r"(?!\w)", text, re.I):
                 uncertain.add(match.span())
 
-        selected = []
         for start, end, token, kind in sorted(candidates, key=lambda x: (-(x[1] - x[0]), x[0])):
             if any(covered[start:end]):
                 continue
@@ -163,11 +184,13 @@ class Engine:
                 if "seed" in row and (not isinstance(row["seed"], str) or not row["seed"].strip()):
                     raise ValueError
                 for value in row["values"]:
-                    validate_entities(
+                    [mention] = validate_entities(
                         {"entities": [{"kind": row["kind"], "text": value,
                                        "canonical": row["canonical"], "confidence": "high"}]},
                         value,
                     )
+                    if TOKEN_RE.search(row["canonical"]) or (mention.uncertain and mention.kind != "PERSON"):
+                        raise ValueError
                     self.state.learn(Mention(row["kind"], value, row["canonical"]), row.get("seed"))
         except (ValueError, KeyError, TypeError):
             raise AnonError("Invalid --aliases: expected an array of kind/canonical/values[/seed]") from None

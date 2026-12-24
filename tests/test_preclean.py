@@ -320,14 +320,11 @@ def test_shared_email_does_not_merge_users_or_mark_partial(tmp_path, provider):
 
 
 def test_llm_cannot_change_contact_or_bind_to_existing_token():
-    with pytest.raises(AnonError, match="canonicalization"):
-        validate_entities({"entities": [{"kind": "EMAIL", "text": "one@example.test",
-                                         "canonical": "other@example.test", "confidence": "high"}]},
-                          "one@example.test")
-    with pytest.raises(AnonError, match="pseudonym"):
-        validate_entities({"entities": [{"kind": "PERSON", "text": "John Smith",
-                                         "canonical": "PERSON_NAME_1234567", "confidence": "high"}]},
-                          "John Smith")
+    for kind, raw, target in [("EMAIL", "one@example.test", "other@example.test"),
+                              ("PERSON", "John Smith", "PERSON_NAME_1234567")]:
+        [mention] = validate_entities({"entities": [{"kind": kind, "text": raw,
+                                      "canonical": target, "confidence": "high"}]}, raw)
+        assert mention.uncertain and mention.canonical == raw
 
 
 def test_unsupported_canonical_name_does_not_link_to_another_person(tmp_path):

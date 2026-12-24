@@ -14,11 +14,29 @@ from pathlib import Path, PurePosixPath
 from . import __version__
 from .engine import Engine
 from .entities import AnonError, Unsupported
-from .formats import FILE_ERRORS, transform_file, visit_records
+from .formats import FILE_ERRORS, transform_file
 from .inputs import DEFAULT_MAX_FILE_MB, FileResult, collect_input, safe_member
-from .packages import add_attachments, build_packages, publish_packages, source_stem
+from .integrity import Integrity
+from .leak_scan import LeakScan
+from .packages import add_attachments, build_private, build_share, publish_packages, source_stem
+from .redactions import mask_field, sensitive_spans
 from .state import State
-from .structured import SOURCES, scan_users, source_for, transform_record
+from .structured import SOURCES, scan_users, secret_field, source_for, transform_record
+
+
+def check_secrets(value, secrets):
+    # Inspect also metadata that is deliberately not rewritten by transform_record.
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if secret_field(key) and child != mask_field(child):
+                raise AnonError("residual_secret_field")
+            check_secrets(key, secrets)
+            check_secrets(child, secrets)
+    elif isinstance(value, list):
+        for child in value:
+            check_secrets(child, secrets)
+    elif isinstance(value, str) and sensitive_spans(value, secrets):
+        raise AnonError("residual_secret_in_record")
 
 
 def windows_safe_path(path: str) -> str:
@@ -29,6 +47,15 @@ def windows_safe_path(path: str) -> str:
             part = "_" + part
         parts.append(part)
     return "/".join(parts)
+
+
+def clean_member_path(path, engine, source):
+    if source == "youtrack":
+        parts = re.split(r"((?:^|/)(?:issues|articles|projects|links)/[0-9]+-[0-9]+)(?=/)", path)
+        path = "".join(part if i % 2 else engine.clean(part) for i, part in enumerate(parts) if part)
+    else:
+        path = engine.clean(path)
+    return windows_safe_path(path)
 
 
 def _write_reports(directory, files, manifest, error="", identity_issues=(), skipped_uncertain=()):
@@ -79,7 +106,7 @@ def run(
     chunk_chars=6000,
     max_file_mb=DEFAULT_MAX_FILE_MB,
     review_passes=1,
-    progress=print,
+    progress=lambda _: None,
 ) -> dict:
     if review_passes not in {0, 1, 2}:
         raise AnonError("--review-passes must be 0, 1 or 2")
@@ -126,6 +153,8 @@ def run(
         artifacts.mkdir(mode=0o700)
         cleaned.mkdir(mode=0o700)
         error = ""
+        integrity = Integrity(work)
+        manifest["integrity"] = integrity.summary
         with ExitStack() as stack, State(state_path, tenant) as state:
             engine = Engine(state, provider, chunk_chars)
             before = state.mapping_summary()
@@ -143,7 +172,11 @@ def run(
                 roster_sources = set()
                 skipped = sum(item.status == "skipped" for item in files)
                 progress(f"Files: {len(files)}; attachments kept unchanged: {skipped}. Collecting user links.")
+                initial = LeakScan(work, state.secrets)
+                initial.text(stem)
                 for item in files:
+                    if item.status == "pending" or item.reason == "attachment_payload":
+                        initial.text(item.path)
                     if item.status != "pending":
                         continue
                     src = source_for(item.path, default_source)
@@ -161,19 +194,25 @@ def run(
                                 ):
                                     roster_sources.add(entry["source"])
                             scan_users(row, state, src, namespace, context)
+                            return initial.record(row)
 
-                        visit_records(item.source_path, scan)
+                        transform_file(item.source_path, None, initial.text, scan)
                     except FILE_ERRORS as exc:
                         item.status, item.reason = (
                             "excluded",
                             str(exc) if isinstance(exc, Unsupported) else type(exc).__name__,
                         )
+                initial.flush()
+                manifest["gitleaks_findings"] = initial.findings
+                manifest["gitleaks_input_batches"] = initial.scans
                 identity = state.resolve_users()
                 manifest["identity_links_by_email"] = identity["linked_by_email"]
                 manifest["identity_issues"] = identity["issues"]
                 progress(f"Cross-source user links added: {identity['linked_by_email']}.")
                 if default_source == "generic" and len(roster_sources) == 1:
                     default_source = next(iter(roster_sources))
+                progress("Checking attachment hashes and recording input inventory.")
+                integrity.inventory(files, default_source, input_path)
                 if aliases:
                     engine.import_aliases(aliases)
                 progress("Discovering personal data; LLM responses are cached locally.")
@@ -191,6 +230,7 @@ def run(
                             lambda row, src=src, context=context: transform_record(
                                 row, engine, src, namespace, context, True
                             ),
+                            engine.spans,
                         )
                         item.status = "discovered"
                     except FILE_ERRORS as exc:
@@ -219,6 +259,7 @@ def run(
                                     lambda row, src=src, context=context: transform_record(
                                         row, engine, src, namespace, context, True
                                     ),
+                                    engine.spans,
                                 )
                             except FILE_ERRORS as exc:
                                 item.status, item.reason = (
@@ -227,15 +268,19 @@ def run(
                                 )
                         engine.flush()
                         manifest["review_passes_completed"] += 1
+                final = LeakScan(work)
                 occupied = {}
                 for item in files:
                     if item.status != "discovered" and item.reason != "attachment_payload":
                         continue
-                    item.output_path = windows_safe_path(engine.clean(item.path))
+                    item.output_path = clean_member_path(item.path, engine, source_for(item.path, default_source))
+                    if sensitive_spans(item.output_path, state.secrets):
+                        raise AnonError("residual_secret_in_path")
                     collision_key = item.output_path.casefold()
                     if collision_key in occupied:
                         raise AnonError("Anonymization caused a filename collision; refine --aliases")
                     occupied[collision_key] = item.path
+                    final.text(item.output_path)
                     state.add_path(item.path, item.output_path)
                 progress("Applying replacements and verifying files.")
                 for item in files:
@@ -256,17 +301,21 @@ def run(
                         )
 
                         def verify_text(value):
+                            if sensitive_spans(value, state.secrets):
+                                raise AnonError("residual_secret_in_text")
                             if engine.spans(value):
                                 raise Unsupported("residual_known_identifier")
-                            return value
+                            return final.text(value)
 
                         def verify_record(value):
+                            check_secrets(value, state.secrets)
                             result = transform_record(value, engine, src, namespace, context)
                             if result != value:
                                 raise Unsupported("residual_structured_identifier")
-                            return value
+                            return final.record(value)
 
                         transform_file(target, None, verify_text, verify_record, engine.spans)
+                        integrity.verify_file(item, target, engine, src, namespace, context)
                         item.status = "processed"
                     except FILE_ERRORS as exc:
                         target.unlink(missing_ok=True)
@@ -274,6 +323,10 @@ def run(
                             "excluded",
                             str(exc) if isinstance(exc, Unsupported) else type(exc).__name__,
                         )
+                if any(item.status == "excluded" and (
+                    source_for(item.path, default_source) == "youtrack" or item.reason.startswith("residual_")
+                ) for item in files):
+                    raise AnonError("Input file failed verification or cannot be processed")
                 ambiguous = state.ambiguous_count()
                 manifest["ambiguous_person_aliases"] = ambiguous
                 partial = (
@@ -282,7 +335,8 @@ def run(
                     or any(item.status not in {"processed", "skipped"} or item.notes for item in files)
                 )
                 manifest["status"] = "partial" if partial else "complete"
-                archive_path = artifacts / (stem + "_anonymized.zip")
+                public_stem = windows_safe_path(engine.clean(stem, count=False))
+                archive_path = artifacts / (public_stem + "_anonymized.zip")
                 with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
                     for item in files:
                         if item.status == "processed":
@@ -290,10 +344,21 @@ def run(
                     if skipped:
                         progress("Copying attachment payloads unchanged.")
                         add_attachments(archive, input_path, files)
-                state.export_public(artifacts / "entity_map.jsonl")
+                integrity.verify_data(archive_path, files)
+                public_map = artifacts / "entity_map.jsonl"
+                state.export_public(public_map)
+                final.text(archive_path.name)
+                with public_map.open(encoding="utf-8") as mapping:
+                    for line in mapping:
+                        final.text(line)
+                final.flush()
+                manifest["gitleaks_output_batches"] = final.scans
+                staged_share = work / share_archive
+                build_share(staged_share, archive_path, public_map)
+                integrity.verify_share(staged_share, archive_path, public_map)
                 manifest["archive_sha256"] = _file_hash(archive_path)
                 manifest["data_archive"] = archive_path.name
-                manifest["share_archive"] = share_archive
+                manifest["share_archive"] = public_stem + "_share.zip"
                 state.mark_published()
             except (AnonError, OSError, zipfile.BadZipFile, tarfile.TarError) as exc:
                 error = str(exc) if isinstance(exc, AnonError) else type(exc).__name__
@@ -318,6 +383,7 @@ def run(
                 llm_cache_hits_by_phase=dict(engine.cache_hits_by_phase),
                 llm_findings_by_phase=dict(engine.findings_by_phase),
                 llm_duplicate_windows_skipped_by_phase=dict(engine.duplicate_windows_skipped),
+                ignored_model_suggestions=engine.ignored_model_suggestions,
                 uncertain_canonicalizations=engine.uncertain_canonicalizations,
                 uncertain_candidates_skipped=len(state.skipped_uncertain),
                 uncertain_candidates_by_reason=state.uncertainty_counts(),
@@ -330,7 +396,10 @@ def run(
             state.snapshot(snapshot)
             progress("Packaging full and share archives.")
             packages = work / "packages"
-            build_packages(input_path, artifacts, snapshot, packages, manifest)
+            build_private(artifacts, snapshot, packages, manifest)
+            if manifest["share_archive"]:
+                os.chmod(staged_share, 0o600)
+                os.link(staged_share, packages / manifest["share_archive"])
             publish_packages(packages, output)
             progress(f"Company mapping saved: {after['people']} people; sources: {', '.join(after['sources']) or 'none'}.")
     if error:

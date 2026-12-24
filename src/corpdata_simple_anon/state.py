@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .entities import EMAIL_RE, PLACEHOLDERS, AnonError, Mention, canonical_value, normalize, person_seed
 from .name_forms import full_name_forms
+from .redactions import SecretIndex
 
 _SHARED_MAILBOXES = {
     "admin", "administrator", "billing", "contact", "contacts", "hello", "help", "hr", "info",
@@ -41,6 +42,9 @@ class State(AbstractContextManager):
         self.identity_issues = []
         self.ambiguous_seen = set()
         self.skipped_uncertain = {}
+        self._alias_index = None
+        self.project_keys = set()
+        self.secrets = SecretIndex()
         try:
             self.lock_fd = os.open(self.lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
             os.write(self.lock_fd, str(os.getpid()).encode("ascii"))
@@ -69,6 +73,7 @@ class State(AbstractContextManager):
                     entity_id INTEGER NOT NULL DEFAULT 0, token TEXT NOT NULL,
                     verified INTEGER NOT NULL DEFAULT 1,
                     PRIMARY KEY(kind, norm, entity_id));
+                CREATE INDEX IF NOT EXISTS alias_by_norm ON aliases(norm,kind);
                 CREATE INDEX IF NOT EXISTS alias_lookup ON aliases(kind, norm);
                 CREATE TABLE IF NOT EXISTS accounts (
                     scope TEXT NOT NULL, source_id TEXT NOT NULL, source TEXT NOT NULL,
@@ -172,7 +177,7 @@ class State(AbstractContextManager):
         if row:
             return self.root(row[0])
         seed = seed or (person_seed(canonical) if kind == "PERSON" else canonical)
-        prefix = {"PERSON": "PERSON_NAME", "NUMBER": "DOC_ID", "HANDLE": "HANDLE"}[kind]
+        prefix = {"PERSON": "PERSON_NAME", "NUMBER": "DOC_ID"}.get(kind, kind)
         token = self._unique(prefix, seed, canonical, "token")
         public_id = self._unique("USER_ID", kind + ":" + canonical, canonical, "public_id")
         cursor = self.db.execute(
@@ -183,6 +188,8 @@ class State(AbstractContextManager):
 
     def add_alias(self, kind: str, raw: str, token: str, entity_id: int = 0, *, verified=True):
         if raw.strip():
+            if self._alias_index is not None:
+                self._index_alias(normalize(raw))
             if not verified and self.db.execute(
                 "SELECT 1 FROM aliases WHERE kind=? AND norm=? AND entity_id=? AND verified=1",
                 (kind, normalize(raw), entity_id),
@@ -388,20 +395,33 @@ class State(AbstractContextManager):
         ).fetchone()
         return self.entity(row[0]) if row else None
 
+    def _index_alias(self, norm):
+        word = max(re.findall(r"\w+", norm), key=len, default="")
+        self._alias_index.setdefault(word, set()).add(norm)
+
     def matching_aliases(self, text: str):
-        for kind, norm, token, count in self.db.execute(
-            "SELECT kind,norm,MIN(CASE WHEN verified=1 THEN token END),"
-            "count(DISTINCT CASE WHEN verified=1 THEN token END) "
-            "FROM aliases WHERE instr(?,norm)>0 "
-            "GROUP BY kind,norm ORDER BY length(norm) DESC",
-            (normalize(text),),
-        ):
-            reason = ""
-            if not count:
-                reason = "unverified_legacy_alias"
-            if count > 1:
-                reason = "ambiguous_person_alias" if kind == "PERSON" else "conflicting_alias"
-            yield kind, norm, token, reason
+        # Whole-word matches must include the longest word. Resolve the token in
+        # SQLite, not in this index: merges and ambiguities can change mid-run.
+        if self._alias_index is None:
+            self._alias_index = {}
+            for (norm,) in self.db.execute("SELECT DISTINCT norm FROM aliases"):
+                self._index_alias(norm)
+        value = normalize(text)
+        candidates = set(self._alias_index.get("", ()))
+        for match in re.finditer(r"\w+", value):
+            candidates.update(self._alias_index.get(match[0], ()))
+        for norm in sorted((n for n in candidates if n in value), key=lambda n: (-len(n), n)):
+            for kind, token, count in self.db.execute(
+                "SELECT kind,MIN(CASE WHEN verified=1 THEN token END),"
+                "count(DISTINCT CASE WHEN verified=1 THEN token END) "
+                "FROM aliases WHERE norm=? GROUP BY kind", (norm,),
+            ):
+                reason = ""
+                if not count:
+                    reason = "unverified_legacy_alias"
+                if count > 1:
+                    reason = "ambiguous_person_alias" if kind == "PERSON" else "conflicting_alias"
+                yield kind, norm, token, reason
 
     def ambiguous_count(self):
         return len(self.ambiguous_seen)

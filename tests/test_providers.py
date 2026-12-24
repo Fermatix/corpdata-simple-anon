@@ -151,12 +151,11 @@ def test_subscription_command_stdin_and_no_api_keys(provider, prompt, monkeypatc
     assert not Path(calls[0][1]["cwd"]).exists()
 
 
-def test_rejects_bad_schema_and_hallucination():
-    with pytest.raises(AnonError):
-        validate_entities(
-            {"entities": [{"kind": "PERSON", "text": "Invented", "canonical": "Name", "confidence": "high"}]},
-            "John Smith",
-        )
+def test_skips_invented_names_but_rejects_bad_schema():
+    invented = {"kind": "PERSON", "text": "Invented", "canonical": "Name", "confidence": "high"}
+    actual = {"kind": "PERSON", "text": "John Smith", "canonical": "John Smith", "confidence": "high"}
+    [mention] = validate_entities({"entities": [invented, actual]}, "John Smith")
+    assert mention.text == "John Smith" and not mention.uncertain
     with pytest.raises(AnonError):
         validate_entities({"entities": "not-a-list"}, "John Smith")
 

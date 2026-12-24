@@ -69,22 +69,16 @@ def add_attachments(archive: zipfile.ZipFile, source: Path, files: list[FileResu
         raise AnonError("Attachment is missing from input archive")
 
 
-def build_packages(source: Path, artifacts: Path, snapshot: Path, destination: Path, manifest: dict):
-    destination.mkdir(mode=0o700)
-    shared = manifest.get("share_archive", "")
-    if shared:
-        with zipfile.ZipFile(destination / shared, "x", compression=zipfile.ZIP_DEFLATED) as archive:
-            archive.write(artifacts / manifest["data_archive"], manifest["data_archive"],
-                          compress_type=zipfile.ZIP_STORED)
-            archive.write(artifacts / "entity_map.jsonl", "entity_map.jsonl")
+def build_share(destination: Path, data: Path, public_map: Path):
+    with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.write(data, data.name, compress_type=zipfile.ZIP_STORED)
+        archive.write(public_map, "entity_map.jsonl")
+
+
+def build_private(artifacts: Path, snapshot: Path, destination: Path, manifest: dict):
+    destination.mkdir(mode=0o700, exist_ok=True)
     with zipfile.ZipFile(destination / manifest["full_archive"], "x", compression=zipfile.ZIP_DEFLATED) as archive:
         add_tree(archive, artifacts, "result")
-        if source.is_dir():
-            add_tree(archive, source, "input")
-        else:
-            archive.write(source, arcname="input/" + source.name,
-                          compress_type=zipfile.ZIP_STORED if source.suffix.lower() in {".zip", ".gz", ".tgz"}
-                          else None)
         archive.write(snapshot, arcname="state/mapping.sqlite3")
     for path in destination.iterdir():
         os.chmod(path, 0o600)
