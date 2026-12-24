@@ -1,0 +1,223 @@
+{
+  "jira": {
+    "basis": "Observed local Jira tabular corpus JSON, including legacy column labels; synthetic values; not native API JSON",
+    "sampled_records": 256,
+    "files": {
+      "issues.json": {
+        "fixture_records": 2,
+        "field_paths": [
+          "(полезная",
+          "Color),Пользовательское",
+          "Cоздано",
+          "URL проекта",
+          "Автор",
+          "Вложение",
+          "Внешняя ссылка на проблему (Blocks)",
+          "Внешняя ссылка на проблему (Cloners)",
+          "Внешняя ссылка на проблему (Duplicate)",
+          "Внешняя ссылка на проблему (Relates)",
+          "Входящая связь задачи (Blocks)",
+          "Входящая связь задачи (Cloners)",
+          "Входящая связь задачи (Duplicate)",
+          "Входящая связь задачи (Relates)",
+          "Голоса",
+          "Дата решения",
+          "Затраченное время",
+          "Идентификатор проблемы",
+          "Идентификатор родителя",
+          "Исполнитель",
+          "КПД (полезная работа/затраченная работа)",
+          "Ключ проблемы",
+          "Ключ проекта",
+          "Комментарий",
+          "Наблюдатели",
+          "Название проекта",
+          "Обновленo",
+          "Описание",
+          "Описание проекта",
+          "Оставшееся время",
+          "Первоначальная оценка",
+          "Пользовательское поле (Epic Color)",
+          "Пользовательское поле (Epic Link)",
+          "Пользовательское поле (Epic Name)",
+          "Пользовательское поле (Epic Status)",
+          "Пользовательское поле (Original story points)",
+          "Пользовательское поле (Parent Link)",
+          "Пользовательское поле (Rank)",
+          "Пользовательское поле (Story Points)",
+          "Пользовательское поле (Target end)",
+          "Пользовательское поле (Target start)",
+          "Пользовательское поле (Team)",
+          "Последний просмотр",
+          "Приоритет",
+          "Руководитель проекта",
+          "Сделать запись о работе",
+          "Создатель",
+          "Спринт",
+          "Срок исполнения",
+          "Статус",
+          "Суммарная первоначальная оценка",
+          "Суммарное затраченое время",
+          "Суммарное оставшееся время",
+          "Тип задачи",
+          "Тип проекта",
+          "время,Вложение,Вложение,Вложение,Вложение,Вложение,Вложение,Вложение,Вложение,Вложение,Вложение,Вложение,Пользовательское",
+          "время,Затраченное",
+          "время,КПД",
+          "время,Суммарное",
+          "задачи,Статус,Ключ",
+          "запись",
+          "затраченое",
+          "исполнения,Голоса,Описание,Наблюдатели,Наблюдатели,Наблюдатели,Сделать",
+          "о",
+          "оставшееся",
+          "оценка,Оставшееся",
+          "оценка,Суммарное",
+          "первоначальная",
+          "проблемы,Идентификатор",
+          "проекта,URL",
+          "проекта,Название",
+          "проекта,Описание",
+          "проекта,Приоритет,Исполнитель,Автор,Создатель,Cоздано,Обновленo,Последний",
+          "проекта,Руководитель",
+          "проекта,Тип",
+          "просмотр,Дата",
+          "работа),Суммарная",
+          "работа/затраченная",
+          "работе,Первоначальная",
+          "работе,Сделать",
+          "решения,Срок",
+          "родителя,Тип",
+          "﻿Тема",
+          "﻿Тема,Ключ"
+        ]
+      }
+    }
+  },
+  "mattermost": {
+    "basis": "Observed local Mattermost snapshot schema with compact field names and synthetic values",
+    "sampled_records": 319,
+    "files": {
+      "channels.json": {
+        "fixture_records": 1,
+        "field_paths": [
+          "createat",
+          "deleteat",
+          "displayname",
+          "header",
+          "id",
+          "member_user_ids",
+          "name",
+          "purpose",
+          "teamid",
+          "type",
+          "updateat"
+        ]
+      },
+      "posts.jsonl": {
+        "fixture_records": 4,
+        "field_paths": [
+          "attachments_omitted",
+          "channelid",
+          "createat",
+          "deleteat",
+          "editat",
+          "hashtags",
+          "hasreactions",
+          "id",
+          "ispinned",
+          "message",
+          "originalid",
+          "props",
+          "props.addedUserId",
+          "props.addedUsername",
+          "props.disable_group_highlight",
+          "props.new_displayname",
+          "props.new_header",
+          "props.old_displayname",
+          "props.old_header",
+          "props.remove_link_preview",
+          "props.userId",
+          "props.username",
+          "rootid",
+          "type",
+          "updateat",
+          "userid"
+        ]
+      },
+      "members.json": {
+        "fixture_records": 1,
+        "field_paths": [
+          "channelid",
+          "createat",
+          "deleteat",
+          "emojiname",
+          "postid",
+          "remoteid",
+          "updateat",
+          "userid"
+        ]
+      },
+      "users.json": {
+        "fixture_records": 1,
+        "field_paths": [
+          "deleteat",
+          "firstname",
+          "id",
+          "lastname",
+          "nickname",
+          "username"
+        ]
+      }
+    }
+  },
+  "trello": {
+    "basis": "Observed local corpus CSV layout; not a native service API export",
+    "files": {
+      "table-1.csv": {
+        "columns": [
+          "Name",
+          "PM",
+          "Tags",
+          "Контент"
+        ],
+        "fixture_records": 3
+      }
+    }
+  },
+  "figma": {
+    "basis": "Observed local corpus CSV layout; not a native service API export",
+    "files": {
+      "table-1.csv": {
+        "columns": [
+          "Name",
+          "PM",
+          "Tags",
+          "Контент"
+        ],
+        "fixture_records": 3
+      },
+      "table-2.csv": {
+        "columns": [
+          "Project name",
+          "Dates",
+          "Owner",
+          "Priority",
+          "Status",
+          "Summary"
+        ],
+        "fixture_records": 3
+      },
+      "table-3.csv": {
+        "columns": [
+          "Task name",
+          "Assignee",
+          "Due",
+          "Status",
+          "Tags"
+        ],
+        "fixture_records": 2
+      }
+    }
+  }
+}

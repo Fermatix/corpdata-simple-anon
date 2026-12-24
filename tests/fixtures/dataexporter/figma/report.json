@@ -1,0 +1,237 @@
+{
+  "source": "figma",
+  "mode": "full",
+  "scope": "Visible resources for this account and selection",
+  "checks": {
+    "independent_recheck": "not_available",
+    "core_data": "read"
+  },
+  "not_verified": [
+    "Live API pagination is not a snapshot. Hidden data has no independent total."
+  ],
+  "workers": 2,
+  "started_utc": "2026-12-23T20:57:36.964028+00:00",
+  "finished_utc": "2026-12-23T20:57:36.964843+00:00",
+  "groups": {
+    "K": {
+      "render_targets": 1,
+      "null_renders": 0,
+      "name": null,
+      "version": "2",
+      "editor_type": null
+    }
+  },
+  "resources": {
+    "files/K/document.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "files/K/renders.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "files/K/svg-renders.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "files/K/pdf-renders.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "files/K/fills.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "files/K/comments.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "files/K/reactions.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "files/K/components.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "files/K/meta.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "files/K/styles.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "files/K/component_sets.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "files/K/variables/published.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "files/K/variables/local.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "files/K/dev_resources.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "files/K/history.jsonl": {
+      "scope": "K",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    }
+  },
+  "notes": [
+    "PNG: top-level objects, nested frames/components/sections/slides and nodes with export settings, at 1x. Null renders are counted per file.",
+    "Private plugin data and undiscovered teams/drafts are outside scope. Assets and comments can change during export."
+  ],
+  "counts": {
+    "records": 7,
+    "files": 0,
+    "file_bytes": 0
+  },
+  "resource_outcomes": {
+    "read": 4,
+    "unavailable": 11
+  },
+  "schema_version": 3,
+  "exporter_version": "3.0.0",
+  "gaps": [
+    {
+      "path": "files/K/renders.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "files/K/svg-renders.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "files/K/pdf-renders.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "files/K/fills.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "files/K/components.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "files/K/meta.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "files/K/styles.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "files/K/component_sets.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "files/K/variables/published.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "files/K/variables/local.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "files/K/dev_resources.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    }
+  ],
+  "outcome": "partial",
+  "catalogs": {
+    "users": 2,
+    "files": 0
+  }
+}

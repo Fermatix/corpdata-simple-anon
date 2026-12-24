@@ -1,0 +1,985 @@
+{
+  "source": "confluence",
+  "mode": "full",
+  "scope": "Visible resources for this account and selection",
+  "checks": {
+    "independent_recheck": "not_available",
+    "core_data": "incomplete"
+  },
+  "not_verified": [
+    "Live API pagination is not a snapshot. Hidden data has no independent total."
+  ],
+  "workers": 2,
+  "started_utc": "2026-12-23T20:57:36.829504+00:00",
+  "finished_utc": "2026-12-23T20:57:36.833218+00:00",
+  "groups": {
+    "pages/2": {
+      "current_version": null,
+      "visible_versions": 0,
+      "version_bodies_saved": 0
+    },
+    "spaces/5": {
+      "key": "SPACE"
+    },
+    "knowledge_base_source": {
+      "source_url": "https://example.atlassian.net/wiki",
+      "api": "Confluence Cloud v2/v1",
+      "cloudId": null,
+      "commitHash": null,
+      "edition": null
+    },
+    "blogposts/11": {
+      "current_version": null,
+      "visible_versions": 0,
+      "version_bodies_saved": 0
+    },
+    "inline-comments/10": {
+      "current_version": null,
+      "visible_versions": 1,
+      "version_bodies_saved": 1
+    },
+    "attachments/att9": {
+      "current_version": 2,
+      "visible_versions": 2
+    },
+    "custom-content/16": {
+      "current_version": null,
+      "visible_versions": 1,
+      "version_bodies_saved": 0
+    },
+    "pages/1": {
+      "current_version": null,
+      "visible_versions": 3,
+      "version_bodies_saved": 2
+    },
+    "footer-comments/6": {
+      "current_version": 1,
+      "visible_versions": 0,
+      "version_bodies_saved": 0
+    },
+    "footer-comments/7": {
+      "current_version": null,
+      "visible_versions": 0,
+      "version_bodies_saved": 0
+    },
+    "footer-comments/8": {
+      "current_version": null,
+      "visible_versions": 0,
+      "version_bodies_saved": 0
+    }
+  },
+  "resources": {
+    "pages.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "blogposts.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "spaces-current.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "spaces-archived.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "attachments.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "site/groups.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "other-content.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "custom/~f3aa4066262e2367bd7a-ac_app_key.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "site/space-role-mode.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "pages/2/detail.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "reason": "Unexpected content ID",
+      "retryable": true
+    },
+    "pages/2/properties.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "partial",
+      "count": 1,
+      "http_status": 404,
+      "reason": "HTTP 404"
+    },
+    "pages/2/operations.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "pages/2/labels.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "pages/2/likes/users.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "pages/2/likes/count.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "pages/2/permissions.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "pages/2/restriction-state.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "pages/2/state.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "pages/2/attachments.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "pages/2/direct-children.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "pages/2/history.jsonl": {
+      "scope": "pages/2",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "spaces/5/detail.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "spaces/5/pages.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "spaces/5/blogposts.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "spaces/5/properties.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "spaces/5/labels.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "spaces/5/permissions.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "spaces/5/content/labels.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "spaces/5/role-assignments.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "spaces/5/operations.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "spaces/5/templates/blueprint.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "spaces/5/templates/page.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "spaces/5/settings.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "spaces/5/state-settings.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "spaces/5/suggested-states.jsonl": {
+      "scope": "spaces/5",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "tasks.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "labels.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "site/audit.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "site/templates/blueprint.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "site/templates/page.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "site/settings/systemInfo.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "site/settings/lookandfeel.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "site/audit/retention.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "site/space-roles.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "site/space-permissions.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "blogposts/11/detail.jsonl": {
+      "scope": "blogposts/11",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "reason": "Unexpected content ID",
+      "retryable": true
+    },
+    "blogposts/11/properties.jsonl": {
+      "scope": "blogposts/11",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "blogposts/11/operations.jsonl": {
+      "scope": "blogposts/11",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "blogposts/11/labels.jsonl": {
+      "scope": "blogposts/11",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "blogposts/11/likes/users.jsonl": {
+      "scope": "blogposts/11",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "blogposts/11/likes/count.jsonl": {
+      "scope": "blogposts/11",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "blogposts/11/permissions.jsonl": {
+      "scope": "blogposts/11",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "blogposts/11/restriction-state.jsonl": {
+      "scope": "blogposts/11",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "blogposts/11/state.jsonl": {
+      "scope": "blogposts/11",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "blogposts/11/attachments.jsonl": {
+      "scope": "blogposts/11",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "blogposts/11/history.jsonl": {
+      "scope": "blogposts/11",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "inline-comments/10/history.jsonl#1/detail": {
+      "scope": "inline-comments/10",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "Mismatched version metadata for revision 1"
+    },
+    "pages/1/detail.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "reason": "Unexpected content ID",
+      "retryable": true
+    },
+    "pages/1/properties.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "pages/1/operations.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "pages/1/labels.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "http_status": 403,
+      "reason": "HTTP 403"
+    },
+    "pages/1/likes/users.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "pages/1/likes/count.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "pages/1/permissions.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "pages/1/restriction-state.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "pages/1/state.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "pages/1/attachments.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "pages/1/direct-children.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "groups/g/members.jsonl": {
+      "scope": "groups/g",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "folders/12/detail.jsonl": {
+      "scope": "folders/12",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "folders/12/properties.jsonl": {
+      "scope": "folders/12",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "folders/12/operations.jsonl": {
+      "scope": "folders/12",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "folders/12/permissions.jsonl": {
+      "scope": "folders/12",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "folders/12/restriction-state.jsonl": {
+      "scope": "folders/12",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "attachments/att9/detail.jsonl": {
+      "scope": "attachments/att9",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "attachments/att9/properties.jsonl": {
+      "scope": "attachments/att9",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "attachments/att9/operations.jsonl": {
+      "scope": "attachments/att9",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "attachments/att9/labels.jsonl": {
+      "scope": "attachments/att9",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "attachments/att9/history.jsonl#2/detail": {
+      "scope": "attachments/att9",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "Mismatched version metadata for revision 2"
+    },
+    "attachments/att9/history.jsonl#1/detail": {
+      "scope": "attachments/att9",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "Mismatched version metadata for revision 1"
+    },
+    "attachments/att9/history.jsonl": {
+      "scope": "attachments/att9",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "custom-content/16/detail.jsonl": {
+      "scope": "custom-content/16",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "custom-content/16/properties.jsonl": {
+      "scope": "custom-content/16",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "custom-content/16/operations.jsonl": {
+      "scope": "custom-content/16",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "custom-content/16/labels.jsonl": {
+      "scope": "custom-content/16",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "custom-content/16/attachments.jsonl": {
+      "scope": "custom-content/16",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "custom-content/16/children.jsonl": {
+      "scope": "custom-content/16",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "custom-content/16/history.jsonl#1/detail": {
+      "scope": "custom-content/16",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "Mismatched version metadata for revision 1"
+    },
+    "custom-content/16/history.jsonl#1/content": {
+      "scope": "custom-content/16",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "No matching object, revision 1 and raw body in response"
+    },
+    "custom-content/16/history.jsonl": {
+      "scope": "custom-content/16",
+      "kind": "jsonl",
+      "status": "partial",
+      "count": 1,
+      "reason": "Missing one or more revision bodies"
+    },
+    "pages/1/history.jsonl#3/detail": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "Mismatched version metadata for revision 3"
+    },
+    "pages/1/history.jsonl#1/detail": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "Mismatched version metadata for revision 1"
+    },
+    "pages/1/history.jsonl#2/detail": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "Mismatched version metadata for revision 2"
+    },
+    "pages/1/history.jsonl#2/content": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "No matching object, revision 2 and storage body in response"
+    },
+    "pages/1/history.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "partial",
+      "count": 3,
+      "reason": "Missing one or more revision bodies"
+    },
+    "footer-comments/6/history.jsonl": {
+      "scope": "footer-comments/6",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "Only 0 distinct revisions visible in range 1..1; revisions may be purged or hidden"
+    },
+    "folders/12/direct-children.jsonl": {
+      "scope": "folders/12",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 3
+    },
+    "databases/13/detail.jsonl": {
+      "scope": "databases/13",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "databases/13/properties.jsonl": {
+      "scope": "databases/13",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "databases/13/operations.jsonl": {
+      "scope": "databases/13",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "databases/13/permissions.jsonl": {
+      "scope": "databases/13",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "databases/13/restriction-state.jsonl": {
+      "scope": "databases/13",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "databases/13/direct-children.jsonl": {
+      "scope": "databases/13",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "databases/13/fields.jsonl": {
+      "scope": "databases/13",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "databases/13/views.jsonl": {
+      "scope": "databases/13",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "databases/13/entries.jsonl": {
+      "scope": "databases/13",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "whiteboards/14/detail.jsonl": {
+      "scope": "whiteboards/14",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "whiteboards/14/properties.jsonl": {
+      "scope": "whiteboards/14",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "whiteboards/14/operations.jsonl": {
+      "scope": "whiteboards/14",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "whiteboards/14/permissions.jsonl": {
+      "scope": "whiteboards/14",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "whiteboards/14/restriction-state.jsonl": {
+      "scope": "whiteboards/14",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "whiteboards/14/direct-children.jsonl": {
+      "scope": "whiteboards/14",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "embeds/15/detail.jsonl": {
+      "scope": "embeds/15",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "embeds/15/properties.jsonl": {
+      "scope": "embeds/15",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "embeds/15/operations.jsonl": {
+      "scope": "embeds/15",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "embeds/15/direct-children.jsonl": {
+      "scope": "embeds/15",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "pages/1/comments.jsonl#text": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "Missing text in 2 comment(s)"
+    },
+    "pages/1/comments.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 3
+    },
+    "pages/1/comments-history.jsonl": {
+      "scope": "pages/1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "unassigned-comments/comments.jsonl#text": {
+      "scope": "unassigned-comments",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "Missing text in 1 comment(s)"
+    },
+    "unassigned-comments/comments.jsonl": {
+      "scope": "unassigned-comments",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "unassigned-comments/comments-history.jsonl": {
+      "scope": "unassigned-comments",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    }
+  },
+  "notes": [
+    "Drafts are excluded. Purged content or app internals may be inaccessible. Search indexing and concurrent edits can leave gaps.",
+    "Attachment binaries and space icons skipped by request."
+  ],
+  "counts": {
+    "records": 63,
+    "files": 0,
+    "file_bytes": 0
+  },
+  "resource_outcomes": {
+    "read": 103,
+    "unavailable": 16,
+    "partial": 3
+  },
+  "schema_version": 3,
+  "exporter_version": "3.0.0",
+  "gaps": [
+    {
+      "path": "pages/2/detail.jsonl",
+      "reason": "Unexpected content ID",
+      "critical": true,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "pages/2/properties.jsonl",
+      "reason": "HTTP 404",
+      "critical": false,
+      "status": "partial",
+      "http_status": 404
+    },
+    {
+      "path": "blogposts/11/detail.jsonl",
+      "reason": "Unexpected content ID",
+      "critical": true,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "inline-comments/10/history.jsonl#1/detail",
+      "reason": "Mismatched version metadata for revision 1",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "pages/1/detail.jsonl",
+      "reason": "Unexpected content ID",
+      "critical": true,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "pages/1/labels.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "attachments/att9/history.jsonl#2/detail",
+      "reason": "Mismatched version metadata for revision 2",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "attachments/att9/history.jsonl#1/detail",
+      "reason": "Mismatched version metadata for revision 1",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "custom-content/16/history.jsonl#1/detail",
+      "reason": "Mismatched version metadata for revision 1",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "custom-content/16/history.jsonl#1/content",
+      "reason": "No matching object, revision 1 and raw body in response",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "custom-content/16/history.jsonl",
+      "reason": "Missing one or more revision bodies",
+      "critical": false,
+      "status": "partial",
+      "http_status": null
+    },
+    {
+      "path": "pages/1/history.jsonl#3/detail",
+      "reason": "Mismatched version metadata for revision 3",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "pages/1/history.jsonl#1/detail",
+      "reason": "Mismatched version metadata for revision 1",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "pages/1/history.jsonl#2/detail",
+      "reason": "Mismatched version metadata for revision 2",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "pages/1/history.jsonl#2/content",
+      "reason": "No matching object, revision 2 and storage body in response",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "pages/1/history.jsonl",
+      "reason": "Missing one or more revision bodies",
+      "critical": false,
+      "status": "partial",
+      "http_status": null
+    },
+    {
+      "path": "footer-comments/6/history.jsonl",
+      "reason": "Only 0 distinct revisions visible in range 1..1; revisions may be purged or hidden",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "pages/1/comments.jsonl#text",
+      "reason": "Missing text in 2 comment(s)",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "unassigned-comments/comments.jsonl#text",
+      "reason": "Missing text in 1 comment(s)",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    }
+  ],
+  "outcome": "partial",
+  "catalogs": {
+    "users": 2,
+    "files": 0
+  }
+}

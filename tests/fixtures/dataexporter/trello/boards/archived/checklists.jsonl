@@ -1,0 +1,1 @@
+{"id":"ck","idBoard":"archived","idCard":"c","name":"Review","pos":65535,"checkItems":[{"id":"item","name":"Анна Соколова; anna@example.test; +7 (999) 123-45-67; ИНН 7707083893; ОГРН 1027700132195.","state":"complete","pos":1,"idChecklist":"ck","idMember":"compat-trello-reviewer","due":"2026-12-24T10:00:00Z","dueReminder":30,"nameData":{"emoji":{}}}]}

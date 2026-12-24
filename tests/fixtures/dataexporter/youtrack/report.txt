@@ -1,0 +1,25 @@
+youtrack (full)
+Outcome: partial
+DataExporter 3.0.0
+Saved: {'records': 33, 'files': 0, 'file_bytes': 0}
+Resources: {'unavailable': 5, 'read': 64, 'partial': 3}
+Groups:
+  knowledge_base_source: {'source_url': 'https://example.test/youtrack', 'openapi_version': '2026.4', 'article_history': 'per-article activitiesPage; server-supplied title/body changes', 'revision_categories': ('ArticleDescriptionCategory', 'ArticleSummaryCategory', 'ArticleCreatedCategory')}
+  youtrack_api: {'version': '2026.4', 'schema_source': 'server', 'issue_activity_categories': ('AttachmentsCategory', 'AttachmentRenameCategory', 'AttachmentRecognizedTextCategory', 'AttachmentVisibilityCategory', 'CommentsCategory', 'CommentAttachmentsCategory', 'CommentVisibilityCategory', 'CommentTextCategory', 'CustomFieldCategory', 'DescriptionCategory', 'IssueCreatedCategory', 'IssueResolvedCategory', 'LinksCategory', 'ProjectCategory', 'SprintCategory', 'SummaryCategory', 'TagsCategory', 'VcsChangeCategory', 'IssueVisibilityCategory', 'VotersCategory', 'TotalVotesCategory', 'VcsChangeStateCategory', 'PullRequestChangeCategory'), 'article_activity_categories': ('ArticleCommentAttachmentsCategory', 'ArticleTagsCategory'), 'not_advertised': ['roles'], 'bundled_routes': ['roles']}
+Gaps:
+  projects.jsonl#fields/~aabde2cbb9d83ac7db6b-projects at offset 0: admin/projects at offset 0: omitted startingNumber after HTTP 500
+  projects/pr/settings.jsonl: Missing or mismatched project ID
+  articles.jsonl#b-1: Missing or mismatched object ID
+  issues/i-1/tags.jsonl: HTTP 403
+  issues/i-2/comments.jsonl: HTTP 404
+  issues/i-2/reactions.jsonl: Source comments incomplete
+  articles/b-1/history.jsonl: An event lacks the requested category or readable revision text
+  articles/b-1/observation.jsonl: Article returned without readable text after individual lookup
+Quick mode: attachment metadata only; history included where available.
+Article history.jsonl contains visible creation and title/body change events. The UI history route is installation-dependent; check each resource outcome.
+Trying bundled GET routes absent from this installation's OpenAPI: roles
+Visibility is limited to the token; pagination is not a point-in-time snapshot. See the YouTrack README for omitted resources and embedded collection limits.
+admin/projects at offset 0: omitted startingNumber after HTTP 500
+admin/projects at offset 1: omitted startingNumber after HTTP 500
+Some issues lack a visible project. Their events are in issues/unassigned/history.jsonl
+Live API pagination is not a snapshot. Hidden data has no independent total.

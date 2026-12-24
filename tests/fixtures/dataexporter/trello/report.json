@@ -1,0 +1,291 @@
+{
+  "source": "trello",
+  "mode": "full",
+  "scope": "Visible resources for this account and selection",
+  "checks": {
+    "independent_recheck": "not_available",
+    "core_data": "incomplete"
+  },
+  "not_verified": [
+    "Live API pagination is not a snapshot. Hidden data has no independent total."
+  ],
+  "workers": 2,
+  "started_utc": "2026-12-23T20:57:36.928519+00:00",
+  "finished_utc": "2026-12-23T20:57:36.929869+00:00",
+  "groups": {
+    "workspaces/w": {
+      "workspace_id": "w"
+    },
+    "boards/archived": {
+      "board_id": "archived"
+    },
+    "boards/first": {
+      "board_id": "first"
+    }
+  },
+  "resources": {
+    "workspaces/w/organization.jsonl": {
+      "scope": "workspaces/w",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "workspaces/w/boards.jsonl": {
+      "scope": "workspaces/w",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "workspaces/w/members.jsonl": {
+      "scope": "workspaces/w",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "workspaces/w/tags.jsonl": {
+      "scope": "workspaces/w",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "reason": "HTTP 400",
+      "http_status": 400
+    },
+    "workspaces/w/memberships.jsonl": {
+      "scope": "workspaces/w",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "workspaces/w/exports.jsonl": {
+      "scope": "workspaces/w",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "reason": "HTTP 403",
+      "http_status": 403
+    },
+    "workspaces/w/pluginData.jsonl": {
+      "scope": "workspaces/w",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "workspaces/w/history.jsonl": {
+      "scope": "workspaces/w",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/archived/history.jsonl#board": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "HTTP 422",
+      "http_status": 422
+    },
+    "boards/archived/board.jsonl": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "boards/archived/lists.jsonl": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/archived/members.jsonl": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "boards/archived/memberships.jsonl": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "boards/archived/customFields.jsonl": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/archived/checklists.jsonl": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "boards/archived/boardPlugins.jsonl": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/archived/plugins.jsonl": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/archived/labels.jsonl": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/first/board.jsonl": {
+      "scope": "boards/first",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "boards/first/lists.jsonl": {
+      "scope": "boards/first",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/first/members.jsonl": {
+      "scope": "boards/first",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "boards/first/memberships.jsonl": {
+      "scope": "boards/first",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/first/customFields.jsonl": {
+      "scope": "boards/first",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/first/checklists.jsonl": {
+      "scope": "boards/first",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/first/boardPlugins.jsonl": {
+      "scope": "boards/first",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/first/plugins.jsonl": {
+      "scope": "boards/first",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/first/labels.jsonl": {
+      "scope": "boards/first",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/archived/cards.jsonl#b/detail": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "HTTP 400",
+      "http_status": 400
+    },
+    "boards.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "workspaces.jsonl": {
+      "scope": null,
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "boards/archived/cards.jsonl": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "boards/archived/history.jsonl": {
+      "scope": "boards/archived",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "boards/first/cards.jsonl": {
+      "scope": "boards/first",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "boards/first/history.jsonl": {
+      "scope": "boards/first",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    }
+  },
+  "notes": [
+    "workspaces/w/tags.jsonl: unavailable (HTTP 400).",
+    "Trello exports are permission-limited, live reads. Action feeds omit some event types and cannot recover deleted data. See trello/README.md for scope.",
+    "Binary downloads disabled by --quick."
+  ],
+  "counts": {
+    "records": 17,
+    "files": 0,
+    "file_bytes": 0
+  },
+  "resource_outcomes": {
+    "read": 30,
+    "unavailable": 4
+  },
+  "schema_version": 3,
+  "exporter_version": "3.0.0",
+  "gaps": [
+    {
+      "path": "workspaces/w/tags.jsonl",
+      "reason": "HTTP 400",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 400
+    },
+    {
+      "path": "workspaces/w/exports.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "boards/archived/history.jsonl#board",
+      "reason": "HTTP 422",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 422
+    },
+    {
+      "path": "boards/archived/cards.jsonl#b/detail",
+      "reason": "HTTP 400",
+      "critical": true,
+      "status": "unavailable",
+      "http_status": 400
+    }
+  ],
+  "outcome": "partial",
+  "catalogs": {
+    "users": 2,
+    "files": 0
+  }
+}

@@ -1,0 +1,18 @@
+trello (full)
+Outcome: partial
+DataExporter 3.0.0
+Saved: {'records': 15, 'files': 0, 'file_bytes': 0}
+Resources: {'read': 30, 'unavailable': 4}
+Groups:
+  workspaces/w: {'workspace_id': 'w'}
+  boards/archived: {'board_id': 'archived'}
+  boards/first: {'board_id': 'first'}
+Gaps:
+  workspaces/w/tags.jsonl: HTTP 400
+  workspaces/w/exports.jsonl: HTTP 403
+  boards/archived/history.jsonl#board: HTTP 422
+  boards/archived/cards.jsonl#b/detail: HTTP 400
+workspaces/w/tags.jsonl: unavailable (HTTP 400).
+Trello exports are permission-limited, live reads. Action feeds omit some event types and cannot recover deleted data. See trello/README.md for scope.
+Binary downloads disabled by --quick.
+Live API pagination is not a snapshot. Hidden data has no independent total.

@@ -1,0 +1,2 @@
+﻿key;url;summary;status;issue_type;priority;project;assignee;assignee_id;reporter;created;updated;resolved;description;labels;components;fix_versions;parent;original_estimate_hours;remaining_estimate_hours;time_spent_hours
+TEAM-1;https://example.test/browse/TEAM-1;"Иван Петров; ivan@example.test; +7 (999) 123-45-67; ИНН 7707083893; ОГРН 1027700132195.";;;;TEAM;Иван Петров;compat-jira-user;;;;;"Иван Петров; ivan@example.test; +7 (999) 123-45-67; ИНН 7707083893; ОГРН 1027700132195.@Иван Петров";;;;;;;

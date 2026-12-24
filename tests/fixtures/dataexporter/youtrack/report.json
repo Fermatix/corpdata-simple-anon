@@ -1,0 +1,604 @@
+{
+  "source": "youtrack",
+  "mode": "full",
+  "scope": "Visible resources for this account and selection",
+  "checks": {
+    "independent_recheck": "not_available",
+    "core_data": "incomplete"
+  },
+  "not_verified": [
+    "Live API pagination is not a snapshot. Hidden data has no independent total."
+  ],
+  "workers": 2,
+  "started_utc": "2026-12-23T20:57:36.756580+00:00",
+  "finished_utc": "2026-12-23T20:57:36.759630+00:00",
+  "groups": {
+    "knowledge_base_source": {
+      "source_url": "https://example.test/youtrack",
+      "openapi_version": "2026.4",
+      "article_history": "per-article activitiesPage; server-supplied title/body changes",
+      "revision_categories": [
+        "ArticleDescriptionCategory",
+        "ArticleSummaryCategory",
+        "ArticleCreatedCategory"
+      ]
+    },
+    "youtrack_api": {
+      "version": "2026.4",
+      "schema_source": "server",
+      "issue_activity_categories": [
+        "AttachmentsCategory",
+        "AttachmentRenameCategory",
+        "AttachmentRecognizedTextCategory",
+        "AttachmentVisibilityCategory",
+        "CommentsCategory",
+        "CommentAttachmentsCategory",
+        "CommentVisibilityCategory",
+        "CommentTextCategory",
+        "CustomFieldCategory",
+        "DescriptionCategory",
+        "IssueCreatedCategory",
+        "IssueResolvedCategory",
+        "LinksCategory",
+        "ProjectCategory",
+        "SprintCategory",
+        "SummaryCategory",
+        "TagsCategory",
+        "VcsChangeCategory",
+        "IssueVisibilityCategory",
+        "VotersCategory",
+        "TotalVotesCategory",
+        "VcsChangeStateCategory",
+        "PullRequestChangeCategory"
+      ],
+      "article_activity_categories": [
+        "ArticleCommentAttachmentsCategory",
+        "ArticleTagsCategory"
+      ],
+      "not_advertised": [
+        "roles"
+      ],
+      "bundled_routes": [
+        "roles"
+      ]
+    }
+  },
+  "resources": {
+    "projects.jsonl#fields/~aabde2cbb9d83ac7db6b-projects at offset 0": {
+      "scope": "admin/projects at offset 0",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "admin/projects at offset 0: omitted startingNumber after HTTP 500",
+      "projection": {
+        "fields": [
+          "startingNumber"
+        ],
+        "ids": [
+          "pr"
+        ],
+        "owner": null
+      }
+    },
+    "projects/pr/settings.jsonl": {
+      "scope": "admin/projects/pr",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "reason": "Missing or mismatched project ID",
+      "retryable": true
+    },
+    "projects/pr/articles.jsonl": {
+      "scope": "admin/projects/pr/articles",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "projects/pr/issues.jsonl": {
+      "scope": "admin/projects/pr/issues",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "projects/pr/customFields.jsonl": {
+      "scope": "admin/projects/pr/customFields",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "projects/pr/team.jsonl": {
+      "scope": "admin/projects/pr/team",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "projects/pr/team/groups.jsonl": {
+      "scope": "admin/projects/pr/team/groups",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "projects/pr/team/ownUsers.jsonl": {
+      "scope": "admin/projects/pr/team/ownUsers",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "projects/pr/team/users.jsonl": {
+      "scope": "admin/projects/pr/team/users",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "projects/pr/timeTrackingSettings.jsonl": {
+      "scope": "admin/projects/pr/timeTrackingSettings",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "projects/pr/timeTrackingSettings/workItemTypes.jsonl": {
+      "scope": "admin/projects/pr/timeTrackingSettings/workItemTypes",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "projects.jsonl": {
+      "scope": "admin/projects",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "issues.jsonl": {
+      "scope": "issues",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "articles.jsonl#b-1": {
+      "scope": "api/articles/b-1",
+      "kind": "jsonl",
+      "count": 0,
+      "status": "unavailable",
+      "reason": "Missing or mismatched object ID"
+    },
+    "articles.jsonl": {
+      "scope": "articles",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "issues/i-1/attachments.jsonl": {
+      "scope": "issues/i-1/attachments",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "issues/i-1/comments.jsonl": {
+      "scope": "issues/i-1/comments",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "issues/i-1/customFields.jsonl": {
+      "scope": "issues/i-1/customFields",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issues/i-1/links/link-3/issues.jsonl": {
+      "scope": "issues/i-1/links/link-3/issues",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "issues/i-1/links.jsonl": {
+      "scope": "issues/i-1/links",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "issues/i-1/sprints.jsonl": {
+      "scope": "issues/i-1/sprints",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issues/i-1/tags.jsonl": {
+      "scope": "issues/i-1/tags",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "reason": "HTTP 403",
+      "http_status": 403
+    },
+    "issues/i-1/timeTracking.jsonl": {
+      "scope": "issues/i-1/timeTracking",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "issues/i-1/timeTracking/workItems.jsonl": {
+      "scope": "issues/i-1/timeTracking/workItems",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issues/i-1/vcsChanges.jsonl": {
+      "scope": "issues/i-1/vcsChanges",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issues/i-1/reactions.jsonl": {
+      "scope": "issues/i-1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "issues/i-2/attachments.jsonl": {
+      "scope": "issues/i-2/attachments",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issues/i-2/comments.jsonl": {
+      "scope": "issues/i-2/comments",
+      "kind": "jsonl",
+      "status": "partial",
+      "count": 1,
+      "reason": "HTTP 404",
+      "http_status": 404
+    },
+    "issues/i-2/customFields.jsonl": {
+      "scope": "issues/i-2/customFields",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issues/i-2/links.jsonl": {
+      "scope": "issues/i-2/links",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issues/i-2/sprints.jsonl": {
+      "scope": "issues/i-2/sprints",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issues/i-2/tags.jsonl": {
+      "scope": "issues/i-2/tags",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issues/i-2/timeTracking.jsonl": {
+      "scope": "issues/i-2/timeTracking",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "issues/i-2/timeTracking/workItems.jsonl": {
+      "scope": "issues/i-2/timeTracking/workItems",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issues/i-2/vcsChanges.jsonl": {
+      "scope": "issues/i-2/vcsChanges",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issues/i-2/reactions.jsonl": {
+      "scope": "issues/i-2",
+      "kind": "jsonl",
+      "status": "unavailable",
+      "count": 0,
+      "reason": "Source comments incomplete"
+    },
+    "agiles.jsonl": {
+      "scope": "agiles",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "articles/b-1/history.jsonl": {
+      "scope": "articles/b-1",
+      "kind": "jsonl",
+      "status": "partial",
+      "count": 2,
+      "reason": "An event lacks the requested category or readable revision text"
+    },
+    "articles/b-1/observation.jsonl": {
+      "scope": "articles/b-1",
+      "kind": "jsonl",
+      "status": "partial",
+      "count": 1,
+      "reason": "Article returned without readable text after individual lookup"
+    },
+    "articles/b-1/attachments.jsonl": {
+      "scope": "articles/b-1/attachments",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "articles/b-1/comments.jsonl": {
+      "scope": "articles/b-1/comments",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "articles/b-1/childArticles.jsonl": {
+      "scope": "articles/b-1/childArticles",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "articles/b-1/tags.jsonl": {
+      "scope": "articles/b-1/tags",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "articles/b-1/reactions.jsonl": {
+      "scope": "articles/b-1",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "workItems.jsonl": {
+      "scope": "workItems",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "groups.jsonl": {
+      "scope": "groups",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "roles.jsonl": {
+      "scope": "roles",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "assignedRoles.jsonl": {
+      "scope": "assignedRoles",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "permissions.jsonl": {
+      "scope": "permissions",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "admin/organizations.jsonl": {
+      "scope": "admin/organizations",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "admin/customFieldSettings/customFields.jsonl": {
+      "scope": "admin/customFieldSettings/customFields",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "issueLinkTypes.jsonl": {
+      "scope": "issueLinkTypes",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "savedQueries.jsonl": {
+      "scope": "savedQueries",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "tags.jsonl": {
+      "scope": "tags",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "admin/customFieldSettings/types.jsonl": {
+      "scope": "admin/customFieldSettings/types",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "admin/customFieldSettings/bundles/build.jsonl": {
+      "scope": "admin/customFieldSettings/bundles/build",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "admin/customFieldSettings/bundles/enum.jsonl": {
+      "scope": "admin/customFieldSettings/bundles/enum",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "admin/customFieldSettings/bundles/ownedField.jsonl": {
+      "scope": "admin/customFieldSettings/bundles/ownedField",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "admin/customFieldSettings/bundles/state.jsonl": {
+      "scope": "admin/customFieldSettings/bundles/state",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "admin/customFieldSettings/bundles/user.jsonl": {
+      "scope": "admin/customFieldSettings/bundles/user",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "admin/customFieldSettings/bundles/version.jsonl": {
+      "scope": "admin/customFieldSettings/bundles/version",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "admin/timeTrackingSettings.jsonl": {
+      "scope": "admin/timeTrackingSettings",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "admin/timeTrackingSettings/workTimeSettings.jsonl": {
+      "scope": "admin/timeTrackingSettings/workTimeSettings",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "admin/timeTrackingSettings/workItemTypes.jsonl": {
+      "scope": "admin/timeTrackingSettings/workItemTypes",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 0
+    },
+    "admin/globalSettings/appearanceSettings.jsonl": {
+      "scope": "admin/globalSettings/appearanceSettings",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "admin/globalSettings/localeSettings.jsonl": {
+      "scope": "admin/globalSettings/localeSettings",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "admin/globalSettings/notificationSettings.jsonl": {
+      "scope": "admin/globalSettings/notificationSettings",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "admin/globalSettings/restSettings.jsonl": {
+      "scope": "admin/globalSettings/restSettings",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "admin/globalSettings/systemSettings.jsonl": {
+      "scope": "admin/globalSettings/systemSettings",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 1
+    },
+    "articles/activities.jsonl": {
+      "scope": "activitiesPage",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "issues/unassigned/history.jsonl": {
+      "scope": "issues/unassigned",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    },
+    "projects/pr/history.jsonl": {
+      "scope": "projects/pr",
+      "kind": "jsonl",
+      "status": "read",
+      "count": 2
+    }
+  },
+  "notes": [
+    "Quick mode: attachment metadata only; history included where available.",
+    "Article history.jsonl contains visible creation and title/body change events. The UI history route is installation-dependent; check each resource outcome.",
+    "Trying bundled GET routes absent from this installation's OpenAPI: roles",
+    "Visibility is limited to the token; pagination is not a point-in-time snapshot. See the YouTrack README for omitted resources and embedded collection limits.",
+    "admin/projects at offset 0: omitted startingNumber after HTTP 500",
+    "admin/projects at offset 1: omitted startingNumber after HTTP 500",
+    "Some issues lack a visible project. Their events are in issues/unassigned/history.jsonl"
+  ],
+  "counts": {
+    "records": 33,
+    "files": 0,
+    "file_bytes": 0
+  },
+  "resource_outcomes": {
+    "unavailable": 5,
+    "read": 64,
+    "partial": 3
+  },
+  "schema_version": 3,
+  "exporter_version": "3.0.0",
+  "gaps": [
+    {
+      "path": "projects.jsonl#fields/~aabde2cbb9d83ac7db6b-projects at offset 0",
+      "reason": "admin/projects at offset 0: omitted startingNumber after HTTP 500",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "projects/pr/settings.jsonl",
+      "reason": "Missing or mismatched project ID",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "articles.jsonl#b-1",
+      "reason": "Missing or mismatched object ID",
+      "critical": true,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "issues/i-1/tags.jsonl",
+      "reason": "HTTP 403",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": 403
+    },
+    {
+      "path": "issues/i-2/comments.jsonl",
+      "reason": "HTTP 404",
+      "critical": false,
+      "status": "partial",
+      "http_status": 404
+    },
+    {
+      "path": "issues/i-2/reactions.jsonl",
+      "reason": "Source comments incomplete",
+      "critical": false,
+      "status": "unavailable",
+      "http_status": null
+    },
+    {
+      "path": "articles/b-1/history.jsonl",
+      "reason": "An event lacks the requested category or readable revision text",
+      "critical": false,
+      "status": "partial",
+      "http_status": null
+    },
+    {
+      "path": "articles/b-1/observation.jsonl",
+      "reason": "Article returned without readable text after individual lookup",
+      "critical": true,
+      "status": "partial",
+      "http_status": null
+    }
+  ],
+  "outcome": "partial",
+  "catalogs": {
+    "users": 2,
+    "files": 0
+  }
+}

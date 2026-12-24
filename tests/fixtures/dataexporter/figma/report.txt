@@ -1,0 +1,22 @@
+figma (full)
+Outcome: partial
+DataExporter 3.0.0
+Saved: {'records': 4, 'files': 0, 'file_bytes': 0}
+Resources: {'read': 4, 'unavailable': 11}
+Groups:
+  K: {'render_targets': 1, 'null_renders': 0, 'name': None, 'version': '2', 'editor_type': None}
+Gaps:
+  files/K/renders.jsonl: HTTP 403
+  files/K/svg-renders.jsonl: HTTP 403
+  files/K/pdf-renders.jsonl: HTTP 403
+  files/K/fills.jsonl: HTTP 403
+  files/K/components.jsonl: HTTP 403
+  files/K/meta.jsonl: HTTP 403
+  files/K/styles.jsonl: HTTP 403
+  files/K/component_sets.jsonl: HTTP 403
+  files/K/variables/published.jsonl: HTTP 403
+  files/K/variables/local.jsonl: HTTP 403
+  files/K/dev_resources.jsonl: HTTP 403
+PNG: top-level objects, nested frames/components/sections/slides and nodes with export settings, at 1x. Null renders are counted per file.
+Private plugin data and undiscovered teams/drafts are outside scope. Assets and comments can change during export.
+Live API pagination is not a snapshot. Hidden data has no independent total.

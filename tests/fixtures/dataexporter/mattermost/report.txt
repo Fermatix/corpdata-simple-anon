@@ -1,0 +1,36 @@
+mattermost export (full)
+DataExporter 3.0.0
+Outcome: complete
+Scope: Channels returned for the authenticated account
+2026-12-23T20:57:36.707445+00:00 — 2026-12-23T20:57:36.709598+00:00
+
+Saved:
+  posts: 1
+  deleted_posts: 0
+  replies: 0
+  file_references: 0
+  calls: 0
+  channels_discovered: 2
+  channels_read: 2
+  files: 0
+  file_bytes: 0
+  emoji_images: 0
+  emoji_image_bytes: 0
+
+Processed groups:
+  abc: {"name": "Test channel", "type": null, "posts": 1, "deleted_posts": 0, "replies": 0, "file_references": 0, "files_saved_first_here": 0, "status": "read", "id_recheck": {"status": "matched", "saved": 1, "on_recheck": 1, "only_in_archive": 0, "only_on_recheck": 0}}
+  empty: {"name": null, "type": null, "posts": 0, "deleted_posts": 0, "replies": 0, "file_references": 0, "files_saved_first_here": 0, "status": "read", "id_recheck": {"status": "matched", "saved": 0, "on_recheck": 0, "only_in_archive": 0, "only_on_recheck": 0}}
+
+Checks:
+  deleted_posts: Not requested: account lacks the system_admin role.
+  files: 0 unique attachment sizes matched server metadata.
+  post_ids: 2 of 2 channels matched a second read of post IDs. See each channel for differences or access errors.
+  core_data: read
+
+Not independently verified or outside scope:
+  Live pagination is not a snapshot. Equal ID sets do not verify message versions or hidden history.
+  No assurance for other users' private conversations, purged records, plugins, credentials or server configuration.
+
+Supplemental data (including empty or unavailable collections):
+{"collections_by_outcome": {"ok": 12}, "reported_records_by_resource": {"teams": 0, "emoji": 0, "members": 0, "bookmarks": 0, "pinned": 0, "profile": 1}}
+See report.json → inventory for individual resources, reasons and counts.

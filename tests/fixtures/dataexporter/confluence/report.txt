@@ -1,0 +1,40 @@
+confluence (full)
+Outcome: partial
+DataExporter 3.0.0
+Saved: {'records': 62, 'files': 0, 'file_bytes': 0}
+Resources: {'read': 103, 'unavailable': 16, 'partial': 3}
+Groups:
+  pages/2: {'current_version': None, 'visible_versions': 0, 'version_bodies_saved': 0}
+  spaces/5: {'key': 'SPACE'}
+  knowledge_base_source: {'source_url': 'https://example.atlassian.net/wiki', 'api': 'Confluence Cloud v2/v1', 'cloudId': None, 'commitHash': None, 'edition': None}
+  blogposts/11: {'current_version': None, 'visible_versions': 0, 'version_bodies_saved': 0}
+  inline-comments/10: {'current_version': None, 'visible_versions': 1, 'version_bodies_saved': 1}
+  attachments/att9: {'current_version': 2, 'visible_versions': 2}
+  custom-content/16: {'current_version': None, 'visible_versions': 1, 'version_bodies_saved': 0}
+  pages/1: {'current_version': None, 'visible_versions': 3, 'version_bodies_saved': 2}
+  footer-comments/6: {'current_version': 1, 'visible_versions': 0, 'version_bodies_saved': 0}
+  footer-comments/7: {'current_version': None, 'visible_versions': 0, 'version_bodies_saved': 0}
+  footer-comments/8: {'current_version': None, 'visible_versions': 0, 'version_bodies_saved': 0}
+Gaps:
+  pages/2/detail.jsonl: Unexpected content ID
+  pages/2/properties.jsonl: HTTP 404
+  blogposts/11/detail.jsonl: Unexpected content ID
+  inline-comments/10/history.jsonl#1/detail: Mismatched version metadata for revision 1
+  pages/1/detail.jsonl: Unexpected content ID
+  pages/1/labels.jsonl: HTTP 403
+  attachments/att9/history.jsonl#2/detail: Mismatched version metadata for revision 2
+  attachments/att9/history.jsonl#1/detail: Mismatched version metadata for revision 1
+  custom-content/16/history.jsonl#1/detail: Mismatched version metadata for revision 1
+  custom-content/16/history.jsonl#1/content: No matching object, revision 1 and raw body in response
+  custom-content/16/history.jsonl: Missing one or more revision bodies
+  pages/1/history.jsonl#3/detail: Mismatched version metadata for revision 3
+  pages/1/history.jsonl#1/detail: Mismatched version metadata for revision 1
+  pages/1/history.jsonl#2/detail: Mismatched version metadata for revision 2
+  pages/1/history.jsonl#2/content: No matching object, revision 2 and storage body in response
+  pages/1/history.jsonl: Missing one or more revision bodies
+  footer-comments/6/history.jsonl: Only 0 distinct revisions visible in range 1..1; revisions may be purged or hidden
+  pages/1/comments.jsonl#text: Missing text in 2 comment(s)
+  unassigned-comments/comments.jsonl#text: Missing text in 1 comment(s)
+Drafts are excluded. Purged content or app internals may be inaccessible. Search indexing and concurrent edits can leave gaps.
+Attachment binaries and space icons skipped by request.
+Live API pagination is not a snapshot. Hidden data has no independent total.

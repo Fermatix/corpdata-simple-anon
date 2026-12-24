@@ -1,0 +1,209 @@
+{
+  "source": "mattermost",
+  "mode": "full",
+  "workers": 2,
+  "scope": "Channels returned for the authenticated account",
+  "started_utc": "2026-12-23T20:57:36.707445+00:00",
+  "counts": {
+    "posts": 1,
+    "deleted_posts": 0,
+    "replies": 0,
+    "file_references": 0,
+    "calls": 0,
+    "channels_discovered": 2,
+    "channels_read": 2,
+    "files": 0,
+    "file_bytes": 0,
+    "emoji_images": 0,
+    "emoji_image_bytes": 0
+  },
+  "groups": {
+    "abc": {
+      "name": "Test channel",
+      "type": null,
+      "posts": 1,
+      "deleted_posts": 0,
+      "replies": 0,
+      "file_references": 0,
+      "files_saved_first_here": 0,
+      "status": "read",
+      "id_recheck": {
+        "status": "matched",
+        "saved": 1,
+        "on_recheck": 1,
+        "only_in_archive": 0,
+        "only_on_recheck": 0
+      }
+    },
+    "empty": {
+      "name": null,
+      "type": null,
+      "posts": 0,
+      "deleted_posts": 0,
+      "replies": 0,
+      "file_references": 0,
+      "files_saved_first_here": 0,
+      "status": "read",
+      "id_recheck": {
+        "status": "matched",
+        "saved": 0,
+        "on_recheck": 0,
+        "only_in_archive": 0,
+        "only_on_recheck": 0
+      }
+    }
+  },
+  "checks": {
+    "deleted_posts": "Not requested: account lacks the system_admin role.",
+    "files": "0 unique attachment sizes matched server metadata.",
+    "post_ids": "2 of 2 channels matched a second read of post IDs. See each channel for differences or access errors.",
+    "core_data": "read"
+  },
+  "not_verified": [
+    "Live pagination is not a snapshot. Equal ID sets do not verify message versions or hidden history.",
+    "No assurance for other users' private conversations, purged records, plugins, credentials or server configuration."
+  ],
+  "inventory": {
+    "objects": [
+      {
+        "object": "joined_teams",
+        "scope": "site",
+        "id": null,
+        "status": "ok",
+        "count": 0,
+        "reason": null
+      },
+      {
+        "object": "visible_teams",
+        "scope": "site",
+        "id": null,
+        "status": "ok",
+        "count": 0,
+        "reason": null
+      },
+      {
+        "object": "teams",
+        "scope": "site",
+        "id": null,
+        "status": "ok",
+        "count": 0,
+        "reason": null,
+        "path": "teams.jsonl"
+      },
+      {
+        "object": "emoji",
+        "scope": "site",
+        "id": null,
+        "status": "ok",
+        "count": 0,
+        "reason": null,
+        "path": "emoji/emoji.jsonl"
+      },
+      {
+        "object": "joined_including_archived",
+        "scope": "site",
+        "id": null,
+        "status": "ok",
+        "count": 2,
+        "reason": null
+      },
+      {
+        "object": "members",
+        "scope": "channel",
+        "id": "abc",
+        "status": "ok",
+        "count": 0,
+        "reason": null,
+        "path": "channels/abc/members.jsonl"
+      },
+      {
+        "object": "bookmarks",
+        "scope": "channel",
+        "id": "abc",
+        "status": "ok",
+        "count": 0,
+        "reason": null,
+        "path": "channels/abc/bookmarks.jsonl"
+      },
+      {
+        "object": "pinned",
+        "scope": "channel",
+        "id": "abc",
+        "status": "ok",
+        "count": 0,
+        "reason": null,
+        "path": "channels/abc/pinned.jsonl"
+      },
+      {
+        "object": "profile",
+        "scope": "user",
+        "id": "compat-mattermost-user",
+        "status": "ok",
+        "count": 1,
+        "reason": null,
+        "path": "users.jsonl"
+      },
+      {
+        "object": "members",
+        "scope": "channel",
+        "id": "empty",
+        "status": "ok",
+        "count": 0,
+        "reason": null,
+        "path": "channels/empty/members.jsonl"
+      },
+      {
+        "object": "bookmarks",
+        "scope": "channel",
+        "id": "empty",
+        "status": "ok",
+        "count": 0,
+        "reason": null,
+        "path": "channels/empty/bookmarks.jsonl"
+      },
+      {
+        "object": "pinned",
+        "scope": "channel",
+        "id": "empty",
+        "status": "ok",
+        "count": 0,
+        "reason": null,
+        "path": "channels/empty/pinned.jsonl"
+      }
+    ],
+    "limits": [
+      "Discovery reflects this account's visible teams and channels; admin directories do not grant post access.",
+      "Joined channels request include_deleted; older servers may ignore it. Public discovery lists active channels.",
+      "Pages are read over time, not from a snapshot. See the core report for deleted-post request scope.",
+      "Profiles cover encountered post authors. Reaction lists are requested for posts marked has_reactions or with inline reactions. Mattermost omits the false flag; unmarked posts are not probed.",
+      "Edit history is requested only for edit_at > 0 and may be restricted to the author.",
+      "Pinned posts are references. Bookmark URLs are saved without following them.",
+      "Directories contain selected metadata only. Emoji images are fetched by ID from this server."
+    ],
+    "reactions_marked_empty": 1
+  },
+  "unavailable_files": {},
+  "finished_utc": "2026-12-23T20:57:36.709598+00:00",
+  "inventory_summary": {
+    "collections_by_outcome": {
+      "ok": 12
+    },
+    "reported_records_by_resource": {
+      "teams": 0,
+      "emoji": 0,
+      "members": 0,
+      "bookmarks": 0,
+      "pinned": 0,
+      "profile": 1
+    }
+  },
+  "findings": {},
+  "schema_version": 3,
+  "exporter_version": "3.0.0",
+  "gaps": [],
+  "outcome": "complete",
+  "catalogs": {
+    "users": 2,
+    "files": 0
+  }
+}

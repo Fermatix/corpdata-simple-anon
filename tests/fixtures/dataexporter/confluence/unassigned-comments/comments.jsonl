@@ -1,0 +1,1 @@
+{"detail":{"source":"api/v2/inline-comments/10","versionRequested":null},"properties":[],"operations":{"source":"api/v2/inline-comments/10/operations","versionRequested":null},"likes":{"users":[],"count":{"source":"api/v2/inline-comments/10/likes/count","versionRequested":null}},"comment_id":"10","comment_type":"inline-comments","listings":[{"id":"10"}]}

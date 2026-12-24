@@ -1,0 +1,15 @@
+{"id":"email","text":"Контакт: demo.person@example.test","expected":[{"kind":"EMAIL","text":"demo.person@example.test"}]}
+{"id":"phone","text":"Позвонить: +7 (999) 123-45-67","expected":[{"kind":"PHONE","text":"+7 (999) 123-45-67"}]}
+{"id":"inn-bare","text":"Реквизиты: 7707083893","expected":[{"kind":"INN","text":"7707083893"}]}
+{"id":"inn-typo","text":"ИНН: 7707083894","expected":[{"kind":"INN","text":"7707083894"}]}
+{"id":"ogrn-bare","text":"Реквизиты: 1027700132195","expected":[{"kind":"OGRN","text":"1027700132195"}]}
+{"id":"snils","text":"Указано: 112-233-445 95","expected":[{"kind":"SNILS","text":"112-233-445 95"}]}
+{"id":"passport","text":"Паспорт: 4510 123456","expected":[{"kind":"PASSPORT","text":"4510 123456"}]}
+{"id":"account","text":"р/с: 40702810900000000001","expected":[{"kind":"ACCOUNT","text":"40702810900000000001"}]}
+{"id":"contract","text":"Договор № DEMO-42","expected":[{"kind":"NUMBER","text":"DEMO-42"}]}
+{"id":"person-ru","text":"Ответственный — Иван Петров.","expected":[{"kind":"PERSON","text":"Иван Петров"}]}
+{"id":"person-en","text":"Owner: John Smith.","expected":[{"kind":"PERSON","text":"John Smith"}]}
+{"id":"person-case","text":"Отправить Ивану Петрову.","expected":[{"kind":"PERSON","text":"Ивану Петрову"}]}
+{"id":"technical-ids","text":"task #7707083893; timestamp: 1027700132195; issue DEV-42","expected":[]}
+{"id":"ordinary","text":"23.12.2026: версия 3.14.6, 42 сотрудника, 8 GB RAM, 4 CPU.","expected":[]}
+{"id":"existing-tokens","text":"PERSON_NAME_1234567 USER_ID_912345678901 EMAIL_REDACTED","expected":[]}

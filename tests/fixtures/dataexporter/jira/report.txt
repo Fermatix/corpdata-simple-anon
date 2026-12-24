@@ -1,0 +1,40 @@
+jira export (full)
+DataExporter 3.0.0
+Outcome: partial
+Scope: project = TEAM
+2026-12-23T20:57:36.663924+00:00 — 2026-12-23T20:57:36.666049+00:00
+
+Saved:
+  issues: 1
+  files: 0
+  file_bytes: 0
+  comments: 1
+  worklogs: 1
+  histories: 1
+  projects: 1
+
+Review these gaps (individual reasons in report.json):
+  supplemental_collections_with_gaps: 13
+
+Missing or incomplete resources: 13. See report.json → gaps.
+
+Processed groups:
+  TEAM: {"issues": 1, "files": 0, "file_bytes": 0, "comments": 1, "worklogs": 1, "histories": 1}
+
+Checks:
+  id_recheck: Second search found the same issue IDs in every query.
+  issues: One unique ID/key per row. See search_queries: matched_total compares with the API; pagination_only has no independent count.
+  details: Read comment, worklog and history pages through total or final-page marker. Unavailable or truncated collections retain retrieved pages or previews and are listed in unavailable.
+  files: 0 attachment sizes matched server metadata.
+  development: Jira Development panel only. See issue-details.jsonl and inventory for each issue's coverage. No direct source-control requests.
+  core_data: read
+
+Not independently verified or outside scope:
+  Site-wide inventory was not requested for this filtered export.
+  Live API pagination is not a snapshot. Hidden, deleted and archived issues have no independent total.
+  Jira issue history excludes linked knowledge-base pages. For a Confluence Cloud knowledge base, also run make confluence with access to the linked spaces.
+  No guarantee for vendor app data, Jira Service Management Assets, automation, expired audit records or server configuration.
+
+Supplemental data (including empty or unavailable collections):
+{"collections_by_outcome": {"skipped": 13}, "reported_records_by_resource": {"watchers": 0, "votes": 0, "remote-links": 0, "properties": 0, "development": 0, "details": 0, "components": 0, "versions": 0, "statuses": 0, "roles": 0, "create-issue-types": 0, "boards": 0}}
+See report.json → inventory for individual resources, reasons and counts.
