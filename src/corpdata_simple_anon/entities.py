@@ -140,28 +140,29 @@ def validate_entities(data: object, text: str) -> list[Mention]:
             raise AnonError("LLM returned invalid entity confidence")
         if row["kind"] not in KINDS or any(not isinstance(row[k], str) for k in ("text", "canonical")):
             raise AnonError("Invalid LLM entity kind")
-        if not row["text"].strip() or row["text"] not in text or not row["canonical"].strip():
-            raise AnonError("LLM returned an entity absent from the source text")
+        if not row["text"].strip() or not row["canonical"].strip():
+            raise AnonError("LLM returned an empty entity value")
         if len(row["canonical"]) > 1024:
             raise AnonError("LLM canonical name is too long")
-        if row["kind"] != "PERSON" and canonical_value(row["kind"], row["text"]) != canonical_value(
-            row["kind"], row["canonical"]
-        ):
-            raise AnonError("LLM changed an identifier during canonicalization")
-        if TOKEN_RE.search(row["canonical"]):
-            raise AnonError("LLM tried to link a source value to an existing pseudonym")
-        if not TOKEN_RE.fullmatch(row["text"]):
-            canonical = row["canonical"]
-            reason = (
-                "missing_confidence" if "confidence" not in row else
-                "model_uncertainty" if row["confidence"] != "high" else ""
+        if row["text"] not in text or TOKEN_RE.search(row["text"]):
+            continue
+        canonical = row["canonical"]
+        reason = (
+            "missing_confidence" if "confidence" not in row else
+            "model_uncertainty" if row["confidence"] != "high" else ""
+        )
+        if TOKEN_RE.search(canonical) or (
+            row["kind"] != "PERSON" and canonical_value(row["kind"], row["text"]) != canonical_value(
+                row["kind"], canonical
             )
-            if row["kind"] == "PERSON" and normalize(canonical) != normalize(row["text"]):
-                forms = full_name_forms(canonical)
-                evidenced = re.search(r"(?<!\w)" + re.escape(normalize(canonical)) + r"(?!\w)", normalized_text)
-                if not evidenced and normalize(row["text"]) not in forms:
-                    canonical, reason = row["text"], "unsupported_canonicalization"
-            result.append(Mention(row["kind"], row["text"], canonical, bool(reason), reason))
+        ):
+            canonical, reason = row["text"], reason or "unsupported_canonicalization"
+        elif row["kind"] == "PERSON" and normalize(canonical) != normalize(row["text"]):
+            forms = full_name_forms(canonical)
+            evidenced = re.search(r"(?<!\w)" + re.escape(normalize(canonical)) + r"(?!\w)", normalized_text)
+            if not evidenced and normalize(row["text"]) not in forms:
+                canonical, reason = row["text"], "unsupported_canonicalization"
+        result.append(Mention(row["kind"], row["text"], canonical, bool(reason), reason))
     return result
 
 

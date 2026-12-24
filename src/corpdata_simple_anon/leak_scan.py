@@ -95,6 +95,8 @@ class LeakScan:
                     secret = row["Secret"]
                     if not rule or not isinstance(secret, str) or not secret:
                         raise ValueError
+                    if rule == "curl-auth-header" and secret == "SECRET_REDACTED":
+                        continue
                     if self.index is None:
                         raise AnonError("residual_gitleaks_secret")
                     # Never forward a decoded-only match we cannot mask in the original text.

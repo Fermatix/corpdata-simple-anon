@@ -86,7 +86,7 @@ def test_cli_uncertainty_completes_successfully(tmp_path, monkeypatch, capsys):
                      "--output", str(output)]) == 0
     console = capsys.readouterr()
     assert console.err == ""
-    assert console.out == "Архив подготовлен.\n"
+    assert "Status: complete;" in console.out and "Company mapping saved:" in console.out
     with open_data(output) as archive:
         assert archive.read("input.txt").decode() == "Ask John Smith; email EMAIL_REDACTED"
 
@@ -277,3 +277,17 @@ def test_exporter_inventory_changes_only_explicit_user_profile_ids(tmp_path, obj
         cleaned = transform_record(row, engine, "mattermost", "a")
         expected_id = state.entity(identifier)["public_id"] if is_user else row["id"]
         assert cleaned == {**row, "id": expected_id}
+
+
+@pytest.mark.parametrize("confidence", ["medium", "low", None, "high"])
+def test_changed_project_canonical_is_not_learned(tmp_path, confidence):
+    row = {"kind": "PROJECT", "text": "sampleboard-dev", "canonical": "sampleboard"}
+    if confidence:
+        row["confidence"] = confidence
+    valid = {"kind": "PROJECT", "text": "nextboard", "canonical": "nextboard", "confidence": "high"}
+    with State(tmp_path / "state") as state:
+        rejected, accepted = validate_entities({"entities": [row, valid]}, "sampleboard-dev and nextboard")
+        assert rejected.uncertain and rejected.canonical == row["text"]
+        assert state.learn(rejected) == row["text"]
+        assert state.learn(accepted).startswith("PROJECT_")
+        assert list(state.matching_aliases("sampleboard-dev sampleboard")) == []

@@ -291,7 +291,7 @@ def test_sequential_sources_reuse_default_company_mapping(tmp_path, monkeypatch,
         assert cli.main(["run", str(source)]) == 0
         console = capsys.readouterr()
         assert console.err == ""
-        assert console.out == "Архив подготовлен.\n"
+        assert "Status: complete;" in console.out and "Company mapping saved:" in console.out
         with zipfile.ZipFile(output / (service + "_full.zip")) as package:
             manifest = json.loads(package.read("result/local_manifest.json"))
         assert manifest["mapping_reused"] == bool(seen)

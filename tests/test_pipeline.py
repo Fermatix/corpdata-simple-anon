@@ -110,18 +110,24 @@ def test_unknown_broken_and_original_not_passed_through(tmp_path, export, provid
     assert "secret@example.test" not in read_artifact(tmp_path / "output", "report.json").decode()
 
 
-def test_bad_llm_answer_never_publishes_zip(tmp_path, export):
-    class Hallucination:
+@pytest.mark.parametrize("malformed", [True, False])
+def test_bad_model_schema_blocks_output_and_invented_names_are_ignored(tmp_path, export, malformed):
+    class BadResponse:
         identity = "test:bad"
         uses_llm = True
 
         def extract(self, text, *, prompt=""):
+            if malformed:
+                return {"entities": "invalid"}
             return {"entities": [{"kind": "PERSON", "text": "not-in-input",
                                   "canonical": "Invented Name", "confidence": "high"}]}
 
-    manifest = execute(tmp_path, export, Hallucination())
-    assert manifest["status"] == "failed"
-    assert sorted(p.name for p in (tmp_path / "output").iterdir()) == ["input_full.zip"]
+    manifest = execute(tmp_path, export, BadResponse())
+    assert manifest["status"] == ("failed" if malformed else "complete")
+    assert (tmp_path / "output" / "input_full.zip").exists()
+    assert (tmp_path / "output" / "input_share.zip").exists() == (not malformed)
+    if not malformed:
+        assert manifest["ignored_model_suggestions"] > 0
 
 
 def test_zip_slip_is_rejected(tmp_path, provider):

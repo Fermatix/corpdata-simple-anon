@@ -14,9 +14,17 @@ from itertools import zip_longest
 from pathlib import Path
 
 from .entities import EMAIL_RE, TOKEN_RE, AnonError, normalize
-from .formats import RECORD_LIMIT, TEXT_SUFFIXES, csv_dialect, encoding_for, jsonl_rows, read_json
+from .formats import (
+    RECORD_LIMIT,
+    TEXT_SUFFIXES,
+    csv_dialect,
+    encoding_for,
+    jsonl_rows,
+    read_json,
+    text_blocks,
+)
 from .inputs import ZipMember, safe_member
-from .redactions import ISSUE_KEY, mask_field
+from .redactions import issue_keys, mask_field
 from .structured import (
     DOCUMENT_FIELDS,
     EMAIL_KEYS,
@@ -138,35 +146,56 @@ def _rows(path, dialect):
                 yield dict(zip(fields, row, strict=True))
 
 
-def _keys(text, project_keys):
-    if '@' in text:
-        text = EMAIL_RE.sub(' ', text)
+def _key_matches(text, project_keys):
+    if "@" in text:
+        text = EMAIL_RE.sub(lambda match: " " * len(match[0]), text)
     # Keep both kinds in their original order. BANK-1 is one key, not BANK plus BANK-1.
     start = 0
-    for issue in ISSUE_KEY.finditer(text):
+    for issue in issue_keys(text, project_keys):
         if project_keys:
             for word in _WORD.finditer(text, start, issue.start()):
                 if word[0] in project_keys:
-                    yield word[0]
-        yield issue[0]
+                    yield word
+        yield issue
         start = issue.end()
     if project_keys:
         for word in _WORD.finditer(text, start):
             if word[0] in project_keys:
-                yield word[0]
+                yield word
 
 
-def _text_keys(path, project_keys):
-    # Compare in word order without splitting a key across reads or buffering whole lines.
-    with path.open(encoding=encoding_for(path)) as stream:
-        tail = ""
-        while block := stream.read(65536):
-            words = (tail + block).split()
-            tail = "" if block[-1].isspace() else words.pop()
-            _require(len(tail) <= RECORD_LIMIT, "text word over limit")
-            for word in words:
-                yield from _keys(word, project_keys)
-        yield from _keys(tail, project_keys)
+def _keys(text, project_keys):
+    return (match[0] for match in _key_matches(text, project_keys))
+
+
+_NUMBER_SUFFIX = re.compile(r"-\d+(?!\w)")
+
+
+def _expected_keys(text, engine):
+    keys = engine.project_keys
+    if _NUMBER_SUFFIX.search(text):
+        parts, offset = [], 0
+        protected = None
+        for start, end, token, _ in engine.spans(text):
+            suffix = _NUMBER_SUFFIX.match(text, end)
+            if not suffix or not TOKEN_RE.fullmatch(token.lstrip("@")):
+                continue
+            if protected is None:
+                protected = iter(_key_matches(text, keys))
+                reference = next(protected, None)
+            while reference and reference.end() <= start:
+                reference = next(protected, None)
+            if not reference or reference.start() >= suffix.end():
+                parts.extend((text[offset:start], token))
+                offset = end
+        if parts:
+            text = "".join(parts) + text[offset:]
+    return _keys(text, keys)
+
+
+def _text_keys(path, engine, *, original):
+    for block in text_blocks(path, engine.spans if original else None):
+        yield from _expected_keys(block, engine) if original else _keys(block, engine.project_keys)
 
 
 def _compare_keys(before, after):
@@ -246,7 +275,7 @@ class _Records:
             _require(isinstance(actual, str), "text type changed")
             keys = self.engine.project_keys
             if raw != actual:
-                self.summary["youtrack_keys"] += _compare_keys(_keys(raw, keys), _keys(actual, keys))
+                self.summary["youtrack_keys"] += _compare_keys(_expected_keys(raw, self.engine), _keys(actual, keys))
                 _require(actual == self.engine.clean(raw, count=False), "unexpected text or path change")
             else:
                 self.summary["youtrack_keys"] += sum(1 for _ in _keys(raw, keys))
@@ -330,10 +359,9 @@ class Integrity:
                                 self.summary["youtrack_records"] += len(left) if isinstance(left, list) else 1
                     self.summary["youtrack_record_files"] += 1
                 elif suffix in TEXT_SUFFIXES:
-                    keys = engine.project_keys
                     with (
-                        closing(_text_keys(source, keys)) as before,
-                        closing(_text_keys(target, keys)) as after,
+                        closing(_text_keys(source, engine, original=True)) as before,
+                        closing(_text_keys(target, engine, original=False)) as after,
                     ):
                         self.summary["youtrack_keys"] += _compare_keys(before, after)
             self._verified[item.path] = (item.output_path, _file(target))

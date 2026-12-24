@@ -4,6 +4,9 @@ import re
 
 from ahocorasick_rs import AhoCorasick
 
+from .identifiers import LABELED
+
+_DOCUMENT_NUMBER = next(regex for kind, regex in LABELED if kind == "NUMBER")
 ISSUE_KEY = re.compile(r"(?<!\w)[A-Z][A-Z0-9_]*-\d+(?!\w)")
 WORD = re.compile(r"\w+")
 SECRET_FIELDS = {
@@ -52,9 +55,20 @@ _PRIVATE_IP = re.compile(
 _HOST = re.compile(r"(?i)(?<![\w.-])(?:[a-z0-9_-]+\.)+(?:internal|local|lan|corp|intranet)(?![\w-]|\.\w)")
 
 
+def issue_keys(text, project_keys):
+    documents = None
+    for match in ISSUE_KEY.finditer(text):
+        if match[0].rsplit("-", 1)[0] not in project_keys:
+            if documents is None:
+                documents = {doc.span(1) for doc in _DOCUMENT_NUMBER.finditer(text)}
+            if match.span() in documents:
+                continue
+        yield match
+
+
 def key_spans(text, project_keys):
     if "-" in text:
-        for match in ISSUE_KEY.finditer(text):
+        for match in issue_keys(text, project_keys):
             yield match.span()
     if project_keys:
         for match in WORD.finditer(text):

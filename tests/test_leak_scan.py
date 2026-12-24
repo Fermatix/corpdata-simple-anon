@@ -10,6 +10,7 @@ from tools.bundles import open_data, read_artifact
 from tools.hybrid_sample import ATTACHMENT, RecordingProvider
 
 from corpdata_simple_anon import leak_scan, runner
+from corpdata_simple_anon.entities import AnonError
 from corpdata_simple_anon.redactions import SecretIndex, sensitive_spans
 from corpdata_simple_anon.state import State
 
@@ -96,3 +97,21 @@ def test_scanner_errors_never_publish_or_echo_findings(tmp_path, monkeypatch, ca
     assert json.loads(report)["error"].startswith("gitleaks_")
     console = capsys.readouterr()
     assert raw not in console.out + console.err + report
+
+
+@pytest.mark.parametrize("value", ["SECRET_REDACTED", "SECRET_REDACTEDextra12345"])
+def test_scanner_checks_the_entire_header_value(tmp_path, value):
+    header = f"curl -H 'Authorization: Bearer {value}' example.test"
+    index = SecretIndex()
+    initial = leak_scan.LeakScan(tmp_path, index)
+    initial.text(header)
+    initial.flush()
+    final = leak_scan.LeakScan(tmp_path)
+    final.text(header)
+    if value == "SECRET_REDACTED":
+        assert not index.values
+        final.flush()
+    else:
+        assert value in index.values
+        with pytest.raises(AnonError, match="residual_gitleaks_secret"):
+            final.flush()

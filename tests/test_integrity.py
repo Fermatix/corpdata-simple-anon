@@ -221,6 +221,21 @@ def test_path_defined_link_owner_is_part_of_the_graph(tmp_path):
         checker.verify_data(data, [item])
 
 
+def test_numeric_youtrack_owner_survives_alias_in_filename_and_reference(tmp_path):
+    from corpdata_simple_anon.entities import Mention
+    from corpdata_simple_anon.runner import clean_member_path
+
+    with State(tmp_path / "state") as state:
+        token = state.learn(Mention("GEO", "2345", "2345"))
+        engine = Engine(state, RulesProvider())
+        original = "youtrack/articles/12-2345/links/34-2345/2345.txt"
+        expected = f"youtrack/articles/12-2345/links/34-2345/{token}.txt"
+        assert clean_member_path(original, engine, "youtrack") == expected
+        assert clean_member_path("notes/2345.txt", engine, "generic") == f"notes/{token}.txt"
+        state.add_path(original, expected)
+        assert engine.clean(original) == expected
+
+
 @pytest.mark.parametrize("defect", ["duplicate", "missing", "changed", "extra", "broken", "unverified"])
 def test_verified_output_not_current_worktree(records, tmp_path, defect):
     checker, item, target, _ = records
@@ -301,3 +316,59 @@ def test_other_record_formats_and_text_across_chunk_boundary(tmp_path, suffix):
         target.write_text(text.replace("BANK-123", "BANK-124"), encoding="utf-8")
         with pytest.raises(AnonError, match="key changed"):
             checker.verify_file(item, target, engine, "youtrack", "n", "note")
+
+
+@pytest.mark.parametrize("filename", ["body.txt", "articles.jsonl"])
+def test_generated_suffix_and_real_references_are_checked_in_order(tmp_path, filename):
+    from corpdata_simple_anon.entities import Mention
+
+    with State(tmp_path / "state") as state:
+        token = state.learn(Mention("PROJECT", "sampleboard", "sampleboard"))
+        state.project_keys.add("PROJECT_99")
+        engine = Engine(state, RulesProvider())
+        raw = f"sampleboard-1 PROJECT_99-2 EXT-8 {token}-1"
+        expected = f"{token}-1 PROJECT_99-2 EXT-8 {token}-1"
+        encode = (lambda text: _lines([{"content": text}])) if filename.endswith(".jsonl") else str
+        source, target = tmp_path / filename, tmp_path / ("clean-" + filename)
+        source.write_text(encode(raw))
+        item = FileResult(filename, source, output_path=filename)
+        checker = Integrity(tmp_path)
+        checker.inventory([item], "youtrack")
+        target.write_text(encode(expected))
+        checker.verify_file(item, target, engine, "youtrack", "n", "articles")
+        for broken in (expected + f" {token}-1", expected.replace("EXT-8", "EXT-9"),
+                       expected.replace("PROJECT_99-2 EXT-8", "EXT-8 PROJECT_99-2"),
+                       expected.removesuffix(f" {token}-1")):
+            target.write_text(encode(broken))
+            with pytest.raises(AnonError, match="key changed"):
+                checker.verify_file(item, target, engine, "youtrack", "n", "articles")
+
+
+def test_contract_number_and_issue_key_with_same_spelling(tmp_path):
+    with State(tmp_path / "state") as state:
+        state.project_keys.add("BANK")
+        engine = Engine(state, RulesProvider())
+        raw = "Договор № DEMO-42, see DEMO-42. Contract #BANK-2, see BANK-2."
+        actual = engine.clean(raw)
+        assert actual.startswith("Договор № DOC_ID_") and actual.endswith(", see DEMO-42. Contract #BANK-2, see BANK-2.")
+        source, target = tmp_path / "source.txt", tmp_path / "target.txt"
+        source.write_text(raw)
+        target.write_text(actual)
+        item = FileResult("source.txt", source, output_path="target.txt")
+        checker = Integrity(tmp_path)
+        checker.inventory([item], "youtrack")
+        checker.verify_file(item, target, engine, "youtrack", "n", "text")
+
+
+def test_cleaner_cannot_overwrite_tail_of_a_real_issue_key(tmp_path, monkeypatch):
+    with State(tmp_path / "state") as state:
+        engine = Engine(state, RulesProvider())
+        monkeypatch.setattr(engine, "spans", lambda text: [(4, 7, "HANDLE_9", "HANDLE")])
+        source, target = tmp_path / "source.txt", tmp_path / "target.txt"
+        source.write_text("EXT-123-1")
+        target.write_text("EXT-HANDLE_9-1")
+        item = FileResult("source.txt", source, output_path="target.txt")
+        checker = Integrity(tmp_path)
+        checker.inventory([item], "youtrack")
+        with pytest.raises(AnonError, match="key changed"):
+            checker.verify_file(item, target, engine, "youtrack", "n", "text")

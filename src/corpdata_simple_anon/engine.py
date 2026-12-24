@@ -34,6 +34,7 @@ class Engine:
         self.requests_by_phase = Counter()
         self.cache_hits_by_phase = Counter()
         self.findings_by_phase = Counter()
+        self.ignored_model_suggestions = 0
         self.uncertain_canonicalizations = 0
         self.seen_windows = OrderedDict()
         self.duplicate_windows_skipped = Counter()
@@ -88,6 +89,7 @@ class Engine:
             mentions = validate_entities(payload, text)
             self.cache_hits += 1
             self.cache_hits_by_phase[self.phase] += 1
+        self.ignored_model_suggestions += len(payload["entities"]) - len(mentions)
         for mention in mentions:
             if any(key_spans(mention.text, self.project_keys)) or "␞" in mention.text:
                 continue
@@ -182,11 +184,13 @@ class Engine:
                 if "seed" in row and (not isinstance(row["seed"], str) or not row["seed"].strip()):
                     raise ValueError
                 for value in row["values"]:
-                    validate_entities(
+                    [mention] = validate_entities(
                         {"entities": [{"kind": row["kind"], "text": value,
                                        "canonical": row["canonical"], "confidence": "high"}]},
                         value,
                     )
+                    if TOKEN_RE.search(row["canonical"]) or (mention.uncertain and mention.kind != "PERSON"):
+                        raise ValueError
                     self.state.learn(Mention(row["kind"], value, row["canonical"]), row.get("seed"))
         except (ValueError, KeyError, TypeError):
             raise AnonError("Invalid --aliases: expected an array of kind/canonical/values[/seed]") from None

@@ -320,6 +320,34 @@ def pdf_file(path: Path, output: Path | None, text, spans) -> list[str]:
     return sorted(set(notes))
 
 
+def text_blocks(path, spans=None):
+    with path.open(encoding=encoding_for(path), newline="") as inp:
+
+        tail = ""
+        while block := inp.read(65536):
+            value = tail + block
+            boundary = value.rfind("\n", 0, max(0, len(value) - 1024))
+            if boundary < 0:
+                boundary = max(0, len(value) - 1024)
+
+                while boundary > 0 and not value[boundary - 1].isspace():
+                    boundary -= 1
+                if boundary == 0 and len(value) > RECORD_LIMIT:
+                    raise Unsupported("text_without_boundaries_over_8m_chars")
+            if boundary and value[boundary] != "\n" and (":" in value or "=" in value):
+                boundary = 0
+            if boundary and spans:
+                for start, end, _, _ in spans(value):
+                    if start < boundary < end:
+                        boundary = start
+            if not boundary and len(value) > RECORD_LIMIT:
+                raise Unsupported('text_without_safe_boundary_over_8m_chars')
+            if boundary:
+                yield value[:boundary]
+            tail = value[boundary:]
+        yield tail
+
+
 def transform_file(path: Path, output: Path | None, text, record, spans=None) -> list[str]:
     suffix = path.suffix.lower()
     if output:
@@ -397,35 +425,8 @@ def transform_file(path: Path, output: Path | None, text, record, spans=None) ->
     if suffix in TEXT_SUFFIXES:
         out = output.open("w", encoding="utf-8", newline="") if output else None
         try:
-            with path.open(encoding=encoding_for(path), newline="") as inp:
-
-                tail = ""
-                while block := inp.read(65536):
-                    value = tail + block
-                    boundary = value.rfind("\n", 0, max(0, len(value) - 1024))
-                    if boundary < 0:
-                        boundary = max(0, len(value) - 1024)
-
-                        while boundary > 0 and not value[boundary - 1].isspace():
-                            boundary -= 1
-                        if boundary == 0 and len(value) > RECORD_LIMIT:
-                            raise Unsupported("text_without_boundaries_over_8m_chars")
-                    # Never send the unfinished suffix to a provider. Buffer a full
-                    # line when it contains a credential assignment or header.
-                    if boundary and value[boundary] != "\n" and (":" in value or "=" in value):
-                        boundary = 0
-                    if boundary and spans:
-                        for start, end, _, _ in spans(value):
-                            if start < boundary < end:
-                                boundary = start
-                    if not boundary and len(value) > RECORD_LIMIT:
-                        raise Unsupported('text_without_safe_boundary_over_8m_chars')
-                    if boundary:
-                        replaced = text(value[:boundary])
-                        if out:
-                            out.write(replaced)
-                    tail = value[boundary:]
-                replaced = text(tail)
+            for block in text_blocks(path, spans):
+                replaced = text(block)
                 if out:
                     out.write(replaced)
         finally:

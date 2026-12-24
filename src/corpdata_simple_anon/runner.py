@@ -49,6 +49,15 @@ def windows_safe_path(path: str) -> str:
     return "/".join(parts)
 
 
+def clean_member_path(path, engine, source):
+    if source == "youtrack":
+        parts = re.split(r"((?:^|/)(?:issues|articles|projects|links)/[0-9]+-[0-9]+)(?=/)", path)
+        path = "".join(part if i % 2 else engine.clean(part) for i, part in enumerate(parts) if part)
+    else:
+        path = engine.clean(path)
+    return windows_safe_path(path)
+
+
 def _write_reports(directory, files, manifest, error="", identity_issues=(), skipped_uncertain=()):
     with (directory / "report.json").open("w", encoding="utf-8") as report:
         header = json.dumps({"error": error, "identity_issues": list(identity_issues),
@@ -264,7 +273,7 @@ def run(
                 for item in files:
                     if item.status != "discovered" and item.reason != "attachment_payload":
                         continue
-                    item.output_path = windows_safe_path(engine.clean(item.path))
+                    item.output_path = clean_member_path(item.path, engine, source_for(item.path, default_source))
                     if sensitive_spans(item.output_path, state.secrets):
                         raise AnonError("residual_secret_in_path")
                     collision_key = item.output_path.casefold()
@@ -374,6 +383,7 @@ def run(
                 llm_cache_hits_by_phase=dict(engine.cache_hits_by_phase),
                 llm_findings_by_phase=dict(engine.findings_by_phase),
                 llm_duplicate_windows_skipped_by_phase=dict(engine.duplicate_windows_skipped),
+                ignored_model_suggestions=engine.ignored_model_suggestions,
                 uncertain_canonicalizations=engine.uncertain_canonicalizations,
                 uncertain_candidates_skipped=len(state.skipped_uncertain),
                 uncertain_candidates_by_reason=state.uncertainty_counts(),
@@ -386,7 +396,7 @@ def run(
             state.snapshot(snapshot)
             progress("Packaging full and share archives.")
             packages = work / "packages"
-            build_private(input_path, artifacts, snapshot, packages, manifest)
+            build_private(artifacts, snapshot, packages, manifest)
             if manifest["share_archive"]:
                 os.chmod(staged_share, 0o600)
                 os.link(staged_share, packages / manifest["share_archive"])
