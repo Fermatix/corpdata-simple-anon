@@ -27,6 +27,7 @@ make setup
 make run
 
 Use an interactive terminal (TTY). Ask me for the export path and connection.
+By default, the tool sends up to 8 model requests at once; if you need more and your provider allows it, use a higher limit such as `make run WORKERS=16`.
 Supported connections: Codex/Claude subscription or OpenAI/Anthropic API.
 For subscriptions, install the selected CLI if missing; reuse authorization or let me sign in.
 For API connections, let me enter the key in the terminal.

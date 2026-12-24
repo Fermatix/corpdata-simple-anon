@@ -12,7 +12,7 @@ MODEL ?=
 export PYTHONPATH := $(CURDIR)/src
 export PYTHONUTF8 := 1
 export PYTHONDONTWRITEBYTECODE := 1
-export IN OUT STATE PROVIDER SOURCE MODEL
+export IN OUT STATE PROVIDER SOURCE MODEL WORKERS
 
 .PHONY: setup run test
 
@@ -27,6 +27,7 @@ run:
 	if [ -n "$$PROVIDER" ]; then set -- "$$@" --provider "$$PROVIDER"; fi; \
 	set -- "$$@" --source "$$SOURCE" --state "$$STATE" --output "$$OUT"; \
 	if [ -n "$$MODEL" ]; then set -- "$$@" --model "$$MODEL"; fi; \
+	if [ -n "$$WORKERS" ]; then set -- "$$@" --workers "$$WORKERS"; fi; \
 	"$(RUN_PYTHON)" -m corpdata_simple_anon run "$$@"
 
 test:

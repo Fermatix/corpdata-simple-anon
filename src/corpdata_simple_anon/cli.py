@@ -11,6 +11,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from . import __version__
+from .engine import DEFAULT_WORKERS
 from .entities import AnonError
 from .providers import make_provider
 from .runner import DEFAULT_MAX_FILE_MB, run
@@ -58,6 +59,8 @@ def parser():
         "--chunk-chars", type=int, default=6000, help="LLM request size, 1000-24000 characters"
     )
     start.add_argument("--timeout", type=int, default=180, help="Timeout per request/process, in seconds")
+    start.add_argument("--workers", type=int, default=DEFAULT_WORKERS,
+                       help="Maximum simultaneous model requests; default: %(default)s")
     start.add_argument(
         "--max-file-mb", type=int, default=DEFAULT_MAX_FILE_MB,
         help="Optional per-file size limit in MiB; default: 0 (unlimited). Parser and record limits still apply",
@@ -134,6 +137,8 @@ def main(argv=None):
             raise AnonError("Check --chunk-chars (1000-24000), --timeout and --max-file-mb (>=0)")
         if not args.namespace.strip():
             raise AnonError("--namespace must not be empty")
+        if args.workers < 1:
+            raise AnonError("--workers must be a positive integer")
         prepare_run(args)
         terminal, diagnostics = sys.stdout, sys.stderr
 
@@ -155,6 +160,7 @@ def main(argv=None):
                 namespace=args.namespace,
                 source=args.source,
                 chunk_chars=args.chunk_chars,
+                workers=args.workers,
                 max_file_mb=args.max_file_mb,
                 review_passes=args.review_passes,
                 progress=progress,

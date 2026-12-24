@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter, OrderedDict
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 
 from .entities import (
     PROMPT,
@@ -19,10 +21,16 @@ from .identifiers import VERSION as DETECTOR_VERSION
 from .identifiers import technical_number
 from .redactions import key_spans, sensitive_spans
 
+DEFAULT_WORKERS = 8
+
 
 class Engine:
-    def __init__(self, state, provider, chunk_chars=6000):
+    def __init__(self, state, provider, chunk_chars=6000, *, workers=DEFAULT_WORKERS):
+        if type(workers) is not int or workers < 1:
+            raise AnonError("--workers must be a positive integer")
         self.state, self.provider, self.chunk_chars = state, provider, chunk_chars
+        self.workers = workers
+        self.batches = []
         self.project_keys = state.project_keys
         self.pending = []
         self.pending_size = 0
@@ -60,35 +68,64 @@ class Engine:
                 if len(self.seen_windows) > 4096:
                     self.seen_windows.popitem(last=False)
                 if self.pending_size + len(window) + 3 > self.chunk_chars:
-                    self.flush()
+                    self._queue_batch()
                 self.pending.append(window)
                 self.pending_size += len(window) + 3
         return original
 
-    def flush(self):
+    def _queue_batch(self):
         if not self.pending:
             return
         text = "\n␞\n".join(self.pending)
         key = self.state.digest(
             self.provider.identity + "\x00" + DETECTOR_VERSION + "\x00" + self.prompt + "\x00" + text
         )
-        payload = self.state.cached(key)
-        if payload is None:
-            try:
-                payload = self.provider.extract(text, prompt=self.prompt)
-            except AnonError:
-                raise
-            except Exception as exc:
-                # Provider libraries can include request bodies or credentials in errors.
-                raise AnonError(f"LLM request failed: {type(exc).__name__}") from None
-            mentions = validate_entities(payload, text)
-            self.state.cache(key, payload)
-            self.calls += 1
-            self.requests_by_phase[self.phase] += 1
-        else:
-            mentions = validate_entities(payload, text)
-            self.cache_hits += 1
-            self.cache_hits_by_phase[self.phase] += 1
+        self.pending.clear()
+        self.pending_size = 0
+        self.batches.append((key, text))
+        if len(self.batches) == self.workers:
+            self._run_batches()
+
+    def flush(self):
+        self._queue_batch()
+        self._run_batches()
+
+    def _extract(self, text):
+        try:
+            return self.provider.extract(text, prompt=self.prompt)
+        except AnonError:
+            raise
+        except Exception as exc:
+            raise AnonError(f"LLM request failed: {type(exc).__name__}") from None
+
+    def _run_batches(self):
+        if not self.batches:
+            return
+        batches, self.batches = self.batches, []
+        cached = {key: self.state.cached(key) for key, _ in batches}
+        missing = {key: text for key, text in batches if cached[key] is None}
+        with ExitStack() as stack:
+            jobs = {}
+            if len(missing) > 1:
+                pool = ThreadPoolExecutor(max_workers=len(missing))
+                stack.callback(pool.shutdown, wait=True, cancel_futures=True)
+                jobs = {key: pool.submit(self._extract, text) for key, text in missing.items()}
+            for key, text in batches:
+                payload = cached[key]
+                if payload is None:
+                    payload = jobs[key].result() if jobs else self._extract(text)
+                    mentions = validate_entities(payload, text)
+                    self.state.cache(key, payload)
+                    cached[key] = payload
+                    self.calls += 1
+                    self.requests_by_phase[self.phase] += 1
+                else:
+                    mentions = validate_entities(payload, text)
+                    self.cache_hits += 1
+                    self.cache_hits_by_phase[self.phase] += 1
+                self._apply(payload, mentions)
+
+    def _apply(self, payload, mentions):
         self.ignored_model_suggestions += len(payload["entities"]) - len(mentions)
         for mention in mentions:
             if any(key_spans(mention.text, self.project_keys)) or "␞" in mention.text:
@@ -99,8 +136,6 @@ class Engine:
             self.uncertain_canonicalizations += int(
                 mention.uncertainty_reason == "unsupported_canonicalization"
             )
-        self.pending.clear()
-        self.pending_size = 0
 
     def spans(self, text: str) -> list[tuple[int, int, str, str]]:
         candidates = []

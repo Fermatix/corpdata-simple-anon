@@ -12,7 +12,7 @@ from contextlib import ExitStack
 from pathlib import Path, PurePosixPath
 
 from . import __version__
-from .engine import Engine
+from .engine import DEFAULT_WORKERS, Engine
 from .entities import AnonError, Unsupported
 from .formats import FILE_ERRORS, transform_file
 from .inputs import DEFAULT_MAX_FILE_MB, FileResult, collect_input, safe_member
@@ -104,6 +104,7 @@ def run(
     namespace="default",
     source="generic",
     chunk_chars=6000,
+    workers=DEFAULT_WORKERS,
     max_file_mb=DEFAULT_MAX_FILE_MB,
     review_passes=1,
     progress=lambda _: None,
@@ -141,6 +142,7 @@ def run(
         "status": "failed",
         "provider": provider.identity.split(":")[0],
         "llm_used": provider.uses_llm,
+        "llm_workers": workers,
         "review_passes_requested": review_passes,
         "review_passes_completed": 0,
         "full_archive": full_archive,
@@ -156,7 +158,7 @@ def run(
         integrity = Integrity(work)
         manifest["integrity"] = integrity.summary
         with ExitStack() as stack, State(state_path, tenant) as state:
-            engine = Engine(state, provider, chunk_chars)
+            engine = Engine(state, provider, chunk_chars, workers=workers)
             before = state.mapping_summary()
             manifest.update(
                 tenant_fingerprint=state.fingerprint, mint_version=state.version,
